@@ -85,6 +85,8 @@ const ENDPOINTS = {
     submit: '/contact',
   },
   course: {
+    list:           '/course',
+    detail:         '/course',           // used as /course/:slug
     sendOtp:        '/course/send-otp',
     enquiry:        '/course/enquiry',
     enroll:         '/course/enroll',

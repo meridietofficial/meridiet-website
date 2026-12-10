@@ -7,6 +7,8 @@ export type AppointmentSlot = {
   slots: string[] // ["09:00", "10:00", "11:00"]
 }
 
+export type SessionType = 'video_call' | 'in_person' | 'manual'
+
 export type CreateOrderBody = {
   dietitian_id: number
   appointment_date: string
@@ -14,6 +16,7 @@ export type CreateOrderBody = {
   name: string
   email?: string
   phone?: string
+  session_type?: 'video_call' | 'in_person'
   fee?: number
   notes?: string
 }
@@ -114,6 +117,7 @@ export type DietitianAppointment = {
   slot: string
   fee: string
   currency: string
+  session_type: 'video_call' | 'in_person' | 'manual'
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'missed'
   payment_status: string
   payment_id: string | null
@@ -200,7 +204,7 @@ export type CreateFollowUpBody = {
   slot: string
   duration?: number
   fee?: number
-  session_type?: 'video_call' | 'in_person'
+  session_type?: 'video_call' | 'in_person' | 'manual'
   notes?: string
 }
 
@@ -211,7 +215,6 @@ export type CreateOfflineAppointmentBody = {
   appointment_date: string
   slot: string
   duration?: number
-  session_type?: 'in_person' | 'video_call'
   fee?: number
   payment_method?: 'cash' | 'upi' | 'card' | 'other'
   payment_collected?: boolean
@@ -287,7 +290,7 @@ export type DietitianSession = {
   time: string
   slot: string
   duration: number
-  session_type: string
+  session_type: 'video_call' | 'in_person' | 'manual'
   status: string
   payment_status: string
   fee?: number | string | null
@@ -445,14 +448,16 @@ const appointmentApi = {
     search?: string
     page?: number
     limit?: number
-    source?: 'platform' | 'dietitian'
+    source?: 'platform' | 'dietitian' | 'admin'
+    excludeSource?: 'platform' | 'dietitian' | 'admin'
   }): Promise<{ data: { summary: DietitianSessionsSummary; grouped: DietitianSessionGroup[] }; meta: MyAppointmentsMeta }> {
     const q = new URLSearchParams()
-    if (params?.tab)    q.set('tab',    params.tab)
-    if (params?.search) q.set('search', params.search)
-    if (params?.page)   q.set('page',   String(params.page))
-    if (params?.limit)  q.set('limit',  String(params.limit))
-    if (params?.source) q.set('source', params.source)
+    if (params?.tab)           q.set('tab',            params.tab)
+    if (params?.search)        q.set('search',         params.search)
+    if (params?.page)          q.set('page',           String(params.page))
+    if (params?.limit)         q.set('limit',          String(params.limit))
+    if (params?.source)        q.set('source',         params.source)
+    if (params?.excludeSource) q.set('exclude_source', params.excludeSource)
     q.set('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone)
     const qs = q.toString()
     const res = await apiClient.apiGet<{

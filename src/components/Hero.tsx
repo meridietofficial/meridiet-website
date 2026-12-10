@@ -16,7 +16,7 @@ const Hero = ({ onOpenForm }: { onOpenForm: () => void }) => {
           <p className="hero-desc">
             <span style={{ color: '#1a2e1a', fontWeight: 700 }}>India's First AI-Powered Platform Blending<br />
             Intelligent Technology with Expert Dietitians.</span><br />
-            <span style={{ opacity: 0.8 }}>Your personalized Indian diet plan is crafted and delivered within 24 hours — backed by AI dietitian consultation tailored to your body, goals, and food preferences.</span>
+            <span style={{ opacity: 0.8 }}>Your personalized Indian diet plan is crafted and delivered within 24 hours — Book a video consultation with a dietitian on MeriDiet to discuss your eating habits, ask questions, and get advice that fits your routine.</span>
           </p>
 
           <div className="hero-actions">
@@ -97,7 +97,7 @@ const Hero = ({ onOpenForm }: { onOpenForm: () => void }) => {
               <div className="hero-strip-item-inner">
                 <img src="/strip-whatsapp.png" alt="Diet plan delivered on WhatsApp icon" className="hero-strip-icon-img hero-strip-icon-img--lg" />
                 <div className="hero-strip-text">
-                  <span>Delivered Within 24 Hours<br />on WhatsApp & Email</span>
+                  <span>Ready in 24 Hours<br />on WhatsApp & Email</span>
                 </div>
               </div>
             </div>

@@ -65,9 +65,13 @@ const none = (arr: any): string => {
 };
 
 // ── atoms ─────────────────────────────────────────────────────────────────────
+// NOTE: html2canvas 1.4.1 does not reliably render flex `gap`. All flex gaps
+// are replaced with explicit marginRight / marginBottom on children.
+
 const CaloriePill = ({ text }: { text?: string | null }) => (
-  <div style={{ border: `1.5px solid ${C.line}`, borderRadius: 22, padding: "8px 16px", display: "inline-flex", alignItems: "center", gap: 8, background: C.white, fontWeight: 700, color: C.ink, fontSize: 14 }}>
-    <FaFireAlt size={15} color={C.brand} /> {text || "Calorie Plan"}
+  <div style={{ border: `1.5px solid ${C.line}`, borderRadius: 22, padding: "8px 16px", display: "flex", alignItems: "center", background: C.white, fontWeight: 700, color: C.ink, fontSize: 14 }}>
+    <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 8, flexShrink: 0 }}><FaFireAlt size={15} color={C.brand} /></span>
+    <span style={{ lineHeight: "20px" }}>{text || "Calorie Plan"}</span>
   </div>
 );
 
@@ -80,10 +84,10 @@ const DietitianHeader = ({ dietitian, calorie }: { dietitian?: DietitianProfile 
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
       {/* Dietitian identity */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ display: "flex", alignItems: "center" }}>
         {logoUrl && (
-          <img src={logoUrl} alt="" crossOrigin="anonymous"
-            style={{ height: 64, width: "auto", objectFit: "contain", maxWidth: 200 }} />
+          <img src={logoUrl} alt=""
+            style={{ height: 64, width: "auto", objectFit: "contain", maxWidth: 200, marginRight: 10 }} />
         )}
         <div>
           {name && <div style={{ fontWeight: 800, fontSize: 15, color: C.dark, lineHeight: 1.15 }}>{name}</div>}
@@ -117,13 +121,19 @@ const DietitianFooter = ({ page, tagline, dietitian }: {
         </div>
       )}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10.5, color: C.sub, borderTop: `1px solid ${C.line}`, paddingTop: 7 }}>
-        <span style={{ flex: 1, display: "flex", alignItems: "center", gap: 14 }}>
-          {email && <span style={{ display: "flex", alignItems: "center", gap: 5 }}><FaEnvelope size={10} color={C.brand} /> {email}</span>}
-          {phone && <span style={{ display: "flex", alignItems: "center", gap: 5 }}><FaPhoneAlt size={10} color={C.brand} /> {phone}</span>}
+        <span style={{ flex: 1, display: "flex", alignItems: "center" }}>
+          {email && <span style={{ display: "flex", alignItems: "center", marginRight: 14 }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5 }}><FaEnvelope size={10} color={C.brand} /></span>{email}
+          </span>}
+          {phone && <span style={{ display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5 }}><FaPhoneAlt size={10} color={C.brand} /></span>{phone}
+          </span>}
         </span>
         <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 700, letterSpacing: 2, color: C.sub }}>{String(page).padStart(2, "0")}</span>
         <span style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-          {city && <span style={{ display: "flex", alignItems: "center", gap: 5 }}><FaMapMarkerAlt size={10} color={C.brand} /> {city}</span>}
+          {city && <span style={{ display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5 }}><FaMapMarkerAlt size={10} color={C.brand} /></span>{city}
+          </span>}
         </span>
       </div>
     </div>
@@ -148,8 +158,8 @@ const Title = ({ pre, accent, size = 28 }: { pre: string; accent?: string; size?
 
 const SectionCard = ({ icon, title, children, style }: { icon: React.ReactNode; title: string; children: React.ReactNode; style?: React.CSSProperties }) => (
   <div style={{ background: C.card, borderRadius: 14, padding: "11px 14px", ...style }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-      <span style={{ fontSize: 16, display: "flex", alignItems: "center" }}>{icon}</span>
+    <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
+      <span style={{ fontSize: 16, display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 8 }}>{icon}</span>
       <div style={{ margin: 0, fontSize: 13, fontWeight: 800, color: C.dark, letterSpacing: 0.3 }}>{title}</div>
     </div>
     {children}
@@ -158,7 +168,7 @@ const SectionCard = ({ icon, title, children, style }: { icon: React.ReactNode; 
 
 const Row = ({ icon, label, value }: { icon?: React.ReactNode; label: string; value?: string | null }) => (
   <div style={{ display: "flex", alignItems: "center", fontSize: 11, padding: "4px 0", lineHeight: 1.3 }}>
-    {icon && <span style={{ width: 15, display: "flex", justifyContent: "center", color: C.faint, marginRight: 8, flexShrink: 0 }}>{icon}</span>}
+    {icon && <span style={{ width: 15, display: "inline-block", lineHeight: 1, verticalAlign: "middle", textAlign: "center", color: C.faint, marginRight: 8, flexShrink: 0 }}>{icon}</span>}
     <span style={{ color: C.sub, minWidth: 116, flexShrink: 0 }}>{label}</span>
     <span style={{ color: C.sub, margin: "0 5px" }}>:</span>
     <span style={{ color: C.ink, fontWeight: 600 }}>{value || "—"}</span>
@@ -166,7 +176,7 @@ const Row = ({ icon, label, value }: { icon?: React.ReactNode; label: string; va
 );
 
 const Chip = ({ children }: { children: React.ReactNode }) => (
-  <span style={{ background: C.soft, color: C.brand, borderRadius: 20, padding: "3px 11px", fontSize: 11, fontWeight: 700, display: "inline-block" }}>{children}</span>
+  <span style={{ background: C.soft, color: C.brand, borderRadius: 20, padding: "4px 11px", fontSize: 11, fontWeight: 700, display: "inline-block", lineHeight: "16px" }}>{children}</span>
 );
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -190,7 +200,7 @@ const ProfilePage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietiti
           <p style={{ fontSize: 12, color: C.sub, margin: "2px 0 0" }}>Here's a summary of the information provided to personalise your plan.</p>
         </div>
       </div>
-      <div style={{ position: "absolute", right: 30, top: 100, background: C.soft, borderRadius: 10, padding: "8px 14px", fontSize: 11, color: C.ink }}>
+      <div style={{ position: "absolute", right: 30, top: 100, background: C.soft, borderRadius: 10, padding: "8px 14px", fontSize: 11, color: C.ink, lineHeight: "16px" }}>
         <div>📅 Date: <b>{fmtDate(new Date().toISOString())}</b></div>
       </div>
       <div style={{ width: 50, height: 3, background: C.brand, borderRadius: 3, margin: "8px 0 10px" }} />
@@ -249,9 +259,11 @@ const ProfilePage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietiti
         </SectionCard>
       </div>
 
-      <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "stretch" }}>
-        <div style={{ flex: 1.9, background: C.soft, borderRadius: 14, padding: "10px 14px" }}>
-          <div style={{ fontWeight: 800, fontSize: 11, color: C.dark, marginBottom: 4, display: "flex", alignItems: "center", gap: 7 }}><FaRegStickyNote size={11} color={C.brand} /> ADDITIONAL NOTES</div>
+      <div style={{ marginTop: 10, display: "flex", alignItems: "stretch" }}>
+        <div style={{ flex: 1.9, background: C.soft, borderRadius: 14, padding: "10px 14px", marginRight: 10 }}>
+          <div style={{ fontWeight: 800, fontSize: 11, color: C.dark, marginBottom: 4, display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 7 }}><FaRegStickyNote size={11} color={C.brand} /></span>ADDITIONAL NOTES
+          </div>
           <div style={{ fontSize: 11, color: C.sub, lineHeight: 1.45 }}>{g.health_notes || "Please follow the plan as advised. Reach out if you have any queries."}</div>
         </div>
         <div style={{ flex: 1, background: C.soft, borderRadius: 14, padding: "10px 14px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: C.brand }}>
@@ -301,27 +313,27 @@ const OverviewPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10 }}>
         {steps.map(({ Icon, t, d }) => (
           <div key={t} style={{ background: C.card, borderRadius: 12, padding: "12px 11px", textAlign: "center" }}>
-            <div style={{ width: 34, height: 34, borderRadius: "50%", background: C.soft, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 7px" }}><Icon size={15} color={C.brand} /></div>
+            <div style={{ width: 34, height: 34, borderRadius: "50%", background: C.soft, lineHeight: "34px", textAlign: "center", margin: "0 auto 7px" }}><Icon size={15} color={C.brand} /></div>
             <div style={{ fontWeight: 800, fontSize: 12, color: C.dark, marginBottom: 3 }}>{t}</div>
             <div style={{ fontSize: 10, color: C.sub, lineHeight: 1.35 }}>{d}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "14px 0 3px" }}>
+      <div style={{ textAlign: "center", margin: "14px 0 3px" }}>
         <span style={{ fontSize: 20, fontWeight: 800, color: C.dark }}>{weeks.length ? `${weeks.length * 7}-DAY` : "30-DAY"} PLAN OVERVIEW</span>
       </div>
       <p style={{ textAlign: "center", fontSize: 11.5, color: C.sub, margin: "0 0 10px" }}>A structured approach to transform your lifestyle</p>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
         {(weeks.length ? weeks : []).map((w: any, i: number) => (
-          <div key={i} style={{ display: "flex", background: C.card, borderRadius: 12, overflow: "hidden", minHeight: 68 }}>
+          <div key={i} style={{ display: "flex", background: C.card, borderRadius: 12, overflow: "hidden", minHeight: 68, marginBottom: 8 }}>
             <div style={{ width: 64, background: weekColors[i % 4], color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <div style={{ fontSize: 9, fontWeight: 700, opacity: 0.85 }}>WEEK</div>
               <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1 }}>{w.week || i + 1}</div>
             </div>
-            <div style={{ flex: 1, padding: "8px 12px", display: "flex", gap: 12 }}>
-              <div style={{ flex: 1.4 }}>
+            <div style={{ flex: 1, padding: "8px 12px", display: "flex" }}>
+              <div style={{ flex: 1.4, marginRight: 12 }}>
                 <div style={{ fontWeight: 800, fontSize: 13, color: C.brand }}>{w.title || `Week ${i + 1}`}</div>
                 <div style={{ fontSize: 10, color: C.sub, lineHeight: 1.35, marginTop: 2 }}>{w.description || "A structured week to progress your nutrition and habits."}</div>
               </div>
@@ -348,8 +360,8 @@ const OverviewPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
         <SectionCard icon={<FaCheckCircle size={13} color={C.brand} />} title="WHAT THIS PLAN INCLUDES">
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5px 8px" }}>
             {includes.map(([Ic, label]: any[]) => (
-              <div key={label} style={{ fontSize: 10.5, color: C.ink, display: "flex", alignItems: "center", gap: 6 }}>
-                <Ic size={10} color={C.brand} />{label}
+              <div key={label} style={{ fontSize: 10.5, color: C.ink, display: "flex", alignItems: "center" }}>
+                <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 6 }}><Ic size={10} color={C.brand} /></span>{label}
               </div>
             ))}
           </div>
@@ -406,8 +418,8 @@ const DayCard = ({ d }: { d: any }) => {
       <div style={{ background: C.brand, color: "#fff", padding: "5px 10px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontWeight: 800, fontSize: 11, letterSpacing: 0.3 }}>DAY {d.day}</span>
         {d.total_kcal != null && (
-          <span style={{ fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", gap: 3 }}>
-            <FaFireAlt size={8} /> {d.total_kcal} kcal
+          <span style={{ fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 3 }}><FaFireAlt size={8} /></span>{d.total_kcal} kcal
           </span>
         )}
       </div>
@@ -420,14 +432,14 @@ const DayCard = ({ d }: { d: any }) => {
             const time = d.meal_timing?.[m.key];
             return (
               <div key={m.key} style={{ marginBottom: 7 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 8.5, fontWeight: 800, color: C.brand, letterSpacing: 0.3, marginBottom: 2 }}>
-                  <m.Icon size={8} />
+                <div style={{ display: "flex", alignItems: "center", fontSize: 8.5, fontWeight: 800, color: C.brand, letterSpacing: 0.3, marginBottom: 2 }}>
+                  <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 4 }}><m.Icon size={8} /></span>
                   <span>{m.label.toUpperCase()}</span>
                   {time && <span style={{ marginLeft: "auto", color: C.faint, fontWeight: 700 }}>{time}</span>}
                 </div>
                 {items.map((it: any, k: number) => (
-                  <div key={k} style={{ display: "flex", gap: 5, fontSize: 8.5, color: C.ink, lineHeight: 1.3, paddingLeft: 2 }}>
-                    <span style={{ color: C.brand, flexShrink: 0 }}>•</span>
+                  <div key={k} style={{ display: "flex", fontSize: 8.5, color: C.ink, lineHeight: 1.3, paddingLeft: 2 }}>
+                    <span style={{ color: C.brand, flexShrink: 0, marginRight: 5 }}>•</span>
                     <span style={{ flex: 1 }}>
                       {(it.food || "").replace(/\s*\([^)]*\)/g, "").trim()}
                       {it.quantity ? <span style={{ color: C.sub }}> — {it.quantity}</span> : ""}
@@ -441,16 +453,16 @@ const DayCard = ({ d }: { d: any }) => {
             const items = list(em.items);
             return (
               <div key={`em-${ei}`} style={{ marginBottom: 7, borderLeft: `2px solid ${EXTRA_MEAL_COLOR}`, paddingLeft: 5 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 8.5, fontWeight: 800, color: EXTRA_MEAL_COLOR, letterSpacing: 0.3, marginBottom: 2 }}>
-                  <FaUtensilSpoon size={8} color={EXTRA_MEAL_COLOR} />
+                <div style={{ display: "flex", alignItems: "center", fontSize: 8.5, fontWeight: 800, color: EXTRA_MEAL_COLOR, letterSpacing: 0.3, marginBottom: 2 }}>
+                  <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 4 }}><FaUtensilSpoon size={8} color={EXTRA_MEAL_COLOR} /></span>
                   <span>{(em.name || "Extra Meal").toUpperCase()}</span>
                   {em.time && <span style={{ marginLeft: "auto", color: C.faint, fontWeight: 700 }}>{em.time}</span>}
                 </div>
                 {items.length === 0 ? (
                   <div style={{ fontSize: 8, color: C.faint, paddingLeft: 2 }}>—</div>
                 ) : items.map((it: any, k: number) => (
-                  <div key={k} style={{ display: "flex", gap: 5, fontSize: 8.5, color: C.ink, lineHeight: 1.3, paddingLeft: 2 }}>
-                    <span style={{ color: EXTRA_MEAL_COLOR, flexShrink: 0 }}>•</span>
+                  <div key={k} style={{ display: "flex", fontSize: 8.5, color: C.ink, lineHeight: 1.3, paddingLeft: 2 }}>
+                    <span style={{ color: EXTRA_MEAL_COLOR, flexShrink: 0, marginRight: 5 }}>•</span>
                     <span style={{ flex: 1 }}>
                       {(it.food || "").replace(/\s*\([^)]*\)/g, "").trim()}
                       {it.quantity ? <span style={{ color: C.sub }}> — {it.quantity}</span> : ""}
@@ -464,13 +476,13 @@ const DayCard = ({ d }: { d: any }) => {
       </div>
       <div style={{ borderTop: `1px solid ${C.line}`, padding: "5px 9px", display: "flex", justifyContent: "space-between", fontSize: 9, fontWeight: 700 }}>
         {d.total_protein_g != null && (
-          <span style={{ color: C.brand, display: "flex", alignItems: "center", gap: 3 }}>
-            <FaDumbbell size={8} /> {d.total_protein_g}g protein
+          <span style={{ color: C.brand, display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 3 }}><FaDumbbell size={8} /></span>{d.total_protein_g}g protein
           </span>
         )}
         {d.water_liters != null && (
-          <span style={{ color: "#2563eb", display: "flex", alignItems: "center", gap: 3 }}>
-            <FaTint size={8} /> {d.water_liters}L water
+          <span style={{ color: "#2563eb", display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 3 }}><FaTint size={8} /></span>{d.water_liters}L water
           </span>
         )}
       </div>
@@ -553,7 +565,10 @@ const WeekPage = ({ week, weekIndex, plan, dietitian, page }: {
           <DietitianHeader dietitian={dietitian} calorie={s.calorie_range} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
             <Title pre={`WEEK ${weekNum} —`} accent="MEAL PLAN" size={22} />
-            <Chip><span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 5 }}><FaBullseye size={10} /> Goal: {humanize(s.primary_goal) || "—"}</span></Chip>
+            <Chip>
+              <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5 }}><FaBullseye size={10} /></span>
+              <span style={{ verticalAlign: "middle" }}>Goal: {humanize(s.primary_goal) || "—"}</span>
+            </Chip>
           </div>
           <p style={{ fontSize: 11.5, color: C.sub, margin: "2px 0 10px" }}>
             {gi === 0
@@ -563,18 +578,18 @@ const WeekPage = ({ week, weekIndex, plan, dietitian, page }: {
 
           {gi === 0 && (
             /* Macro targets bar — only on first sub-page */
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", marginBottom: 12 }}>
               {[
                 { Icon: FaFireAlt,    label: "Calories", val: s.calorie_range ? s.calorie_range.replace("/day", "").trim() : null, color: C.gold },
                 { Icon: FaDumbbell,   label: "Protein",  val: s.protein_target_g ? `${s.protein_target_g} g` : null, color: C.brand },
                 { Icon: FaBreadSlice, label: "Carbs",    val: s.carbs_target_g   ? `${s.carbs_target_g} g`   : null, color: "#d97706" },
                 { Icon: FaCheese,     label: "Fat",      val: s.fat_target_g     ? `${s.fat_target_g} g`     : null, color: "#dc2626" },
-              ].filter((x) => x.val).map(({ Icon, label, val, color }) => (
-                <div key={label} style={{ flex: 1, background: C.card, borderRadius: 10, padding: "6px 10px", display: "flex", alignItems: "center", gap: 7 }}>
-                  <span style={{ width: 22, height: 22, borderRadius: "50%", background: C.soft, display: "flex", alignItems: "center", justifyContent: "center", color, flexShrink: 0 }}><Icon size={10} /></span>
+              ].filter((x) => x.val).map(({ Icon, label, val, color }, idx, arr) => (
+                <div key={label} style={{ flex: 1, background: C.card, borderRadius: 10, padding: "6px 10px", display: "flex", alignItems: "center", marginRight: idx < arr.length - 1 ? 8 : 0 }}>
+                  <span style={{ width: 22, height: 22, borderRadius: "50%", background: C.soft, lineHeight: "22px", textAlign: "center", color, flexShrink: 0, marginRight: 7, display: "inline-block" }}><Icon size={10} /></span>
                   <div>
-                    <div style={{ fontSize: 8, color: C.sub, fontWeight: 700, letterSpacing: 0.3 }}>{label.toUpperCase()}</div>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: C.dark }}>{val}</div>
+                    <div style={{ fontSize: 8, color: C.sub, fontWeight: 700, letterSpacing: 0.3, lineHeight: "11px" }}>{label.toUpperCase()}</div>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: C.dark, lineHeight: "14px" }}>{val}</div>
                   </div>
                 </div>
               ))}
@@ -606,10 +621,16 @@ const RECIPE_MACROS = [
 const RecipeCard = ({ r }: { r: any }) => (
   <div style={{ background: C.white, borderRadius: 12, padding: "9px 12px", border: `1px solid ${C.line}`, display: "flex", flexDirection: "column" }}>
     <div style={{ fontWeight: 800, fontSize: 13, color: C.brand, lineHeight: 1.15, marginBottom: 3 }}>{r.name}</div>
-    <div style={{ display: "flex", flexWrap: "nowrap", gap: 12, fontSize: 9.5, color: C.sub, marginBottom: 7, whiteSpace: "nowrap" }}>
-      {r.cook_time && <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}><FaClock size={9} color={C.brand} /> {r.cook_time}</span>}
-      {r.servings  && <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}><FaUtensils size={9} color={C.brand} /> {r.servings} Serving{r.servings > 1 ? "s" : ""}</span>}
-      {r.calories  && <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}><FaFireAlt size={9} color={C.gold} /> {r.calories} kcal</span>}
+    <div style={{ display: "flex", flexWrap: "nowrap", fontSize: 9.5, color: C.sub, marginBottom: 7, whiteSpace: "nowrap" }}>
+      {r.cook_time && <span style={{ display: "flex", alignItems: "center", flexShrink: 0, marginRight: 12 }}>
+        <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 4 }}><FaClock size={9} color={C.brand} /></span>{r.cook_time}
+      </span>}
+      {r.servings  && <span style={{ display: "flex", alignItems: "center", flexShrink: 0, marginRight: 12 }}>
+        <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 4 }}><FaUtensils size={9} color={C.brand} /></span>{r.servings} Serving{r.servings > 1 ? "s" : ""}
+      </span>}
+      {r.calories  && <span style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+        <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 4 }}><FaFireAlt size={9} color={C.gold} /></span>{r.calories} kcal
+      </span>}
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1.05fr", gap: 12, flex: 1 }}>
       <div>
@@ -627,8 +648,8 @@ const RecipeCard = ({ r }: { r: any }) => (
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 7, paddingTop: 6, borderTop: `1px solid ${C.line}` }}>
         {RECIPE_MACROS.map(({ Icon, label, key }) => (
           r.macros[key] != null && (
-            <div key={label} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <span style={{ width: 18, height: 18, borderRadius: "50%", background: C.soft, display: "flex", alignItems: "center", justifyContent: "center", color: C.brand, flexShrink: 0 }}><Icon size={9} /></span>
+            <div key={label} style={{ display: "flex", alignItems: "center" }}>
+              <span style={{ width: 18, height: 18, borderRadius: "50%", background: C.soft, lineHeight: "18px", textAlign: "center", color: C.brand, flexShrink: 0, display: "inline-block", marginRight: 4 }}><Icon size={9} /></span>
               <div style={{ lineHeight: 1.05 }}>
                 <div style={{ fontSize: 7.5, color: C.faint, fontWeight: 700 }}>{label}</div>
                 <div style={{ fontSize: 10, fontWeight: 800, color: C.dark }}>{r.macros[key]}g</div>
@@ -665,16 +686,16 @@ const RecipesPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietiti
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
         <SectionCard icon={<LuChefHat size={13} color={C.brand} />} title="COOKING TIPS" style={{ padding: "10px 13px" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             {tips.map((t) => (
-              <div key={t} style={{ fontSize: 10, color: C.ink, display: "flex", alignItems: "center", gap: 7 }}>
-                <FaCheckCircle size={10} color={C.brand} style={{ flexShrink: 0 }} />{t}
+              <div key={t} style={{ fontSize: 10, color: C.ink, display: "flex", alignItems: "center", marginBottom: 6 }}>
+                <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 7, flexShrink: 0 }}><FaCheckCircle size={10} color={C.brand} /></span>{t}
               </div>
             ))}
           </div>
         </SectionCard>
         <SectionCard icon={<FaLightbulb size={13} color={C.brand} />} title="GOOD TO KNOW" style={{ padding: "10px 13px" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             {[
               [FaBreadSlice, "Eat carbs earlier in the day for energy."],
               [FaDumbbell,   "Protein at every meal keeps you full longer."],
@@ -682,8 +703,8 @@ const RecipesPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietiti
               [FaMoon,       "Avoid heavy meals 2–3 hours before bedtime."],
               [FaAppleAlt,   "Snack on fruits or nuts to curb cravings."],
             ].map(([Icon, t]: any[]) => (
-              <div key={t} style={{ display: "flex", gap: 7, alignItems: "flex-start", fontSize: 10, color: C.sub, lineHeight: 1.35 }}>
-                <span style={{ width: 18, height: 18, borderRadius: "50%", background: C.soft, display: "flex", alignItems: "center", justifyContent: "center", color: C.brand, flexShrink: 0, marginTop: 1 }}><Icon size={9} /></span>
+              <div key={t} style={{ display: "flex", alignItems: "flex-start", fontSize: 10, color: C.sub, lineHeight: 1.35, marginBottom: 8 }}>
+                <span style={{ width: 18, height: 18, borderRadius: "50%", background: C.soft, lineHeight: "18px", textAlign: "center", color: C.brand, flexShrink: 0, marginRight: 7, marginTop: 1, display: "inline-block" }}><Icon size={9} /></span>
                 {t}
               </div>
             ))}
@@ -764,9 +785,11 @@ const HydrationPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dieti
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 14 }}>
         <SectionCard icon={<FaTint size={13} color={C.brand} />} title="BENEFITS OF HYDRATION">
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             {["Boosts Metabolism", "Detoxifies Body", "Improves Digestion", "Enhances Skin Health", "Improves Energy Levels"].map((b) => (
-              <div key={b} style={{ fontSize: 10.5, color: C.sub, display: "flex", alignItems: "center", gap: 6 }}><FaCheckCircle size={9} color={C.brand} style={{ flexShrink: 0 }} /> {b}</div>
+              <div key={b} style={{ fontSize: 10.5, color: C.sub, display: "flex", alignItems: "center", marginBottom: 6 }}>
+                <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 6, flexShrink: 0 }}><FaCheckCircle size={9} color={C.brand} /></span>{b}
+              </div>
             ))}
           </div>
         </SectionCard>
@@ -842,8 +865,8 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
               {track.map(({ Icon, t, sub }) => (
                 <tr key={t}>
                   <td style={{ padding: "5px 8px", borderBottom: `1px solid ${C.line}`, whiteSpace: "nowrap" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 5, color: C.ink }}>
-                      <Icon size={10} color={C.brand} style={{ flexShrink: 0 }} />
+                    <div style={{ display: "flex", alignItems: "center", color: C.ink }}>
+                      <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5, flexShrink: 0 }}><Icon size={10} color={C.brand} /></span>
                       <div>
                         <div style={{ fontWeight: 600, fontSize: 9 }}>{t}</div>
                         <div style={{ fontSize: 7.5, color: C.faint }}>{sub}</div>
@@ -875,8 +898,8 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: 8, background: C.soft, borderRadius: 8, padding: "7px 10px", fontSize: 9.5, color: C.ink, display: "flex", alignItems: "center", gap: 7 }}>
-            <FaTrophy size={11} color={C.gold} style={{ flexShrink: 0 }} />
+          <div style={{ marginTop: 8, background: C.soft, borderRadius: 8, padding: "7px 10px", fontSize: 9.5, color: C.ink, display: "flex", alignItems: "center" }}>
+            <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 7, flexShrink: 0 }}><FaTrophy size={11} color={C.gold} /></span>
             <span><b style={{ color: C.brand }}>Remember:</b> Progress is progress, no matter how small.</span>
           </div>
         </SectionCard>
@@ -896,7 +919,8 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
               {measures.map(({ Icon, t }) => (
                 <tr key={t}>
                   <td style={{ padding: "4px 6px", color: C.ink, borderBottom: `1px solid ${C.line}` }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Icon size={9} color={C.brand} /> {t}</span>
+                    <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5 }}><Icon size={9} color={C.brand} /></span>
+                    <span style={{ verticalAlign: "middle" }}>{t}</span>
                   </td>
                   {[...wk, "Δ"].map((w) => <td key={w} style={{ textAlign: "center", color: C.faint, borderBottom: `1px solid ${C.line}`, padding: "4px 4px" }}>____</td>)}
                 </tr>
@@ -907,10 +931,10 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
 
         <SectionCard icon={<FaStar size={13} color={C.brand} />} title="NON-SCALE VICTORIES" style={{ padding: "10px 12px" }}>
           <div style={{ fontSize: 8.5, color: C.sub, marginBottom: 5 }}>Celebrate the changes that truly matter!</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             {victories.map((v) => (
-              <div key={v} style={{ fontSize: 9, color: C.ink, display: "flex", alignItems: "center", gap: 5 }}>
-                <FaCheckCircle size={8} color={C.brand} style={{ flexShrink: 0 }} />{v}
+              <div key={v} style={{ fontSize: 9, color: C.ink, display: "flex", alignItems: "center", marginBottom: 4 }}>
+                <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 5, flexShrink: 0 }}><FaCheckCircle size={8} color={C.brand} /></span>{v}
               </div>
             ))}
           </div>
@@ -930,8 +954,8 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
             [FaDumbbell,   "1 palm protein (dal, paneer, chana)"],
             [FaSeedling,   "1 thumb healthy fats (nuts, oil)"],
           ].map(([Icon, t]: any[]) => (
-            <div key={t} style={{ fontSize: 9.5, color: C.ink, display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
-              <span style={{ width: 15, height: 15, borderRadius: "50%", background: C.soft, display: "flex", alignItems: "center", justifyContent: "center", color: C.brand, flexShrink: 0 }}><Icon size={8} /></span>
+            <div key={t} style={{ fontSize: 9.5, color: C.ink, display: "flex", alignItems: "center", marginBottom: 3 }}>
+              <span style={{ width: 15, height: 15, borderRadius: "50%", background: C.soft, lineHeight: "15px", textAlign: "center", color: C.brand, flexShrink: 0, display: "inline-block", marginRight: 6 }}><Icon size={8} /></span>
               {t}
             </div>
           ))}
@@ -967,9 +991,8 @@ const ProgressPage = ({ plan, dietitian, page }: { plan: any; dietitian?: Dietit
               ].map(([Icon, label]: any[], ri) => (
                 <tr key={label} style={{ background: ri % 2 === 0 ? C.white : C.card }}>
                   <td style={{ padding: "5px 8px", borderBottom: `1px solid ${C.line}`, color: C.ink, whiteSpace: "nowrap" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      <Icon size={9} color={C.brand} style={{ flexShrink: 0 }} /> {label}
-                    </span>
+                    <span style={{ display: "inline-block", lineHeight: 1, verticalAlign: "middle", marginRight: 6 }}><Icon size={9} color={C.brand} /></span>
+                    <span style={{ verticalAlign: "middle" }}>{label}</span>
                   </td>
                   {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d) => (
                     <td key={d} style={{ textAlign: "center", borderBottom: `1px solid ${C.line}`, padding: "5px 3px" }}>

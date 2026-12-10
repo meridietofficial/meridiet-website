@@ -15,6 +15,7 @@ const STATUS_META: Record<string, { label: string; color: string }> = {
 const SESSION_TYPE_META: Record<string, { label: string; icon: string }> = {
   video_call: { label: 'Video Call', icon: 'fa-solid fa-video'        },
   in_person:  { label: 'In-Person',  icon: 'fa-solid fa-location-dot' },
+  manual:     { label: 'Walk-in',    icon: 'fa-solid fa-person-walking'},
   chat:       { label: 'Chat',       icon: 'fa-solid fa-comment'      },
 }
 
@@ -219,7 +220,7 @@ export default function DietitianAppointmentDetail() {
   const [fuSlot, setFuSlot]                       = useState('')
   const [fuDuration, setFuDuration]               = useState('')
   const [fuFee, setFuFee]                         = useState('')
-  const [fuSessionType, setFuSessionType]         = useState<'video_call' | 'in_person' | ''>('')
+  const [fuSessionType, setFuSessionType]         = useState<'video_call' | 'in_person' | 'manual' | ''>('')
   const [fuNotes, setFuNotes]                     = useState('')
   const [fuSubmitting, setFuSubmitting]           = useState(false)
   const [fuError, setFuError]                     = useState<string | null>(null)
@@ -338,7 +339,7 @@ export default function DietitianAppointmentDetail() {
     setFuBookedSlots([])
     setFuDuration(String(session?.duration ?? ''))
     setFuFee(String(appt?.fee ?? '').replace(/\.00$/, ''))
-    setFuSessionType((session?.session_type as 'video_call' | 'in_person' | '') ?? '')
+    setFuSessionType((session?.session_type as 'video_call' | 'in_person' | 'manual' | '') ?? '')
     setFuNotes('')
     setFuError(null)
     setFuCustomTime(false)
@@ -508,7 +509,7 @@ export default function DietitianAppointmentDetail() {
           <button className="apd-back-btn" onClick={() => fromPage === 'clinic'
             ? navigate('/dietitian-clinic-patients', { state: { returnTab: fromTab } })
             : navigate('/dietitian-appointments', { state: { returnTab: fromTab } })}>
-            <i className="fa-solid fa-arrow-left" /> {fromPage === 'clinic' ? 'Back to Clinic Patients' : 'Back to Appointments'}
+            <i className="fa-solid fa-arrow-left" /> {fromPage === 'clinic' ? 'Back to Offline Appointments' : 'Back to Appointments'}
           </button>
         </div>
       </div>
@@ -518,9 +519,7 @@ export default function DietitianAppointmentDetail() {
   const isClinic = fromPage === 'clinic' || appt.appointment_source === 'dietitian'
 
   const meta = STATUS_META[appt.status] ?? { label: appt.status, color: 'blue' }
-  const sessionTypeMeta = session?.session_type
-    ? (SESSION_TYPE_META[session.session_type] ?? { label: session.session_type, icon: 'fa-solid fa-calendar' })
-    : null
+  const sessionTypeMeta = SESSION_TYPE_META[appt.session_type] ?? { label: appt.session_type, icon: 'fa-solid fa-calendar' }
 
   const clientName = session?.client?.name ?? appt.name
   const clientInitials = session?.client?.initials ?? getInitials(appt.name)
@@ -535,7 +534,7 @@ export default function DietitianAppointmentDetail() {
         <button className="apd-back-btn" onClick={() => fromPage === 'clinic'
           ? navigate('/dietitian-clinic-patients', { state: { returnTab: fromTab } })
           : navigate('/dietitian-appointments', { state: { returnTab: fromTab } })}>
-          <i className="fa-solid fa-arrow-left" /> {fromPage === 'clinic' ? 'Back to Clinic Patients' : 'Back to Appointments'}
+          <i className="fa-solid fa-arrow-left" /> {fromPage === 'clinic' ? 'Back to Offline Appointments' : 'Back to Appointments'}
         </button>
         <span className={`ap-status ap-status--${meta.color} apd-status-badge`}>{meta.label}</span>
       </div>
@@ -567,7 +566,7 @@ export default function DietitianAppointmentDetail() {
         <div className="apd-hero-actions">
           {appt.status === 'confirmed' && (
             <>
-              {!isClinic && (
+              {!isClinic && appt.session_type === 'video_call' && (
                 <button
                   className="apd-hero-btn apd-hero-btn--primary"
                   onClick={() => startCall(appt.id, clientName)}
@@ -656,15 +655,13 @@ export default function DietitianAppointmentDetail() {
                   <span className="apd-info-val">{session.duration} min</span>
                 </div>
               )}
-              {sessionTypeMeta && (
-                <div className="apd-info-field">
-                  <span className="apd-info-label">Session Type</span>
-                  <span className="apd-info-val">
-                    <i className={sessionTypeMeta.icon} style={{ marginRight: 5 }} />
-                    {sessionTypeMeta.label}
-                  </span>
-                </div>
-              )}
+              <div className="apd-info-field">
+                <span className="apd-info-label">Session Type</span>
+                <span className="apd-info-val">
+                  <i className={sessionTypeMeta.icon} style={{ marginRight: 5 }} />
+                  {sessionTypeMeta.label}
+                </span>
+              </div>
               <div className="apd-info-field">
                 <span className="apd-info-label">Status</span>
                 <span className={`apd-status-badge-val apd-status-badge-val--${meta.color}`}>{meta.label}</span>
@@ -699,7 +696,11 @@ export default function DietitianAppointmentDetail() {
                 <div className="apd-info-field">
                   <span className="apd-info-label">Source</span>
                   <span className={`apd-source-pill apd-source-pill--${appt.appointment_source}`}>
-                    {appt.appointment_source === 'dietitian' ? 'Offline' : 'Online'}
+                    {appt.appointment_source === 'dietitian'
+                      ? 'Walk-in'
+                      : appt.session_type === 'in_person'
+                        ? 'In-Clinic'
+                        : 'Online'}
                   </span>
                 </div>
               )}
@@ -828,7 +829,7 @@ export default function DietitianAppointmentDetail() {
             <div className="apd-actions-list">
               {appt.status === 'confirmed' && (
                 <>
-                  {!isClinic && (
+                  {!isClinic && appt.session_type === 'video_call' && (
                     <button
                       className="apd-action-row apd-action-row--primary"
                       onClick={() => startCall(appt.id, clientName)}
@@ -1299,7 +1300,7 @@ export default function DietitianAppointmentDetail() {
                   <div>
                     <label className="cr-modal-label" style={{ display: 'block', marginBottom: 6 }}>Session Type</label>
                     <div className="apd-fu-session-btns">
-                      {(['video_call', 'in_person'] as const).map(t => (
+                      {(['video_call', 'in_person', 'manual'] as const).map(t => (
                         <button
                           key={t}
                           type="button"

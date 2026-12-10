@@ -6,10 +6,15 @@ import dietitianApi, {
   type DietitianCard,
   type DietitianListParams,
   type PaginationMeta,
+  type PincodeLocation,
 } from '../api/dietitian'
 import ConsultModal from '../components/ConsultModal'
 import SearchableSelect from '../components/SearchableSelect'
-import { IN_STATES, getCitiesOfState } from '../data/indiaCities'
+import { IN_STATES } from '../data/indiaCities'
+
+const COUNTRIESNOW_STATE_MAP: Record<string, string> = {
+  'Dadra and Nagar Haveli and Daman and Diu': 'Dadra and Nagar Haveli',
+}
 import SEO from '../components/SEO'
 import { trackViewContent } from '../utils/analytics'
 
@@ -93,7 +98,9 @@ export default function ConsultDietitian() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [consulting, setConsulting] = useState<DietitianCard | null>(null)
+  const [consultMode, setConsultMode] = useState<'online' | 'offline'>('online')
   const [loadingMore, setLoadingMore] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const [search, setSearch] = useState('')
@@ -111,11 +118,46 @@ export default function ConsultDietitian() {
   const [experience, setExperience] = useState<string[]>([])
   const [language, setLanguage] = useState('')
   const [availableNow, setAvailableNow] = useState(false)
+  const [cities, setCities] = useState<string[]>([])
+  const [citiesLoading, setCitiesLoading] = useState(false)
   const [feeMin, setFeeMin] = useState(FEE_RANGE_MIN)
   const [feeMax, setFeeMax] = useState(FEE_RANGE_MAX)
   const [debouncedFeeMin, setDebouncedFeeMin] = useState(FEE_RANGE_MIN)
   const [debouncedFeeMax, setDebouncedFeeMax] = useState(FEE_RANGE_MAX)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Pincode filter — resolved via India Post API directly in the browser (no backend round-trip)
+  const [pincode, setPincode] = useState('')
+  const [pincodeLocation, setPincodeLocation] = useState<PincodeLocation | null>(null)
+  const [pincodeError, setPincodeError] = useState('')
+  const [pincodeLoading, setPincodeLoading] = useState(false)
+
+  // Auto-resolve when user finishes typing 6 digits
+  useEffect(() => {
+    if (pincode.length !== 6) { setPincodeLocation(null); setPincodeError(''); return }
+    let cancelled = false
+    setPincodeLoading(true)
+    setPincodeError('')
+    setPincodeLocation(null)
+    fetch(`https://api.postalpincode.in/pincode/${pincode}`)
+      .then(r => r.json())
+      .then((data: Array<{ Status: string; PostOffice?: Array<{ District: string; State: string }> }>) => {
+        if (cancelled) return
+        if (data?.[0]?.Status === 'Success' && data[0].PostOffice?.length) {
+          const { District: city, State: state } = data[0].PostOffice[0]
+          setPincodeLocation({ city, state })
+          setStateCode('')
+          setStateName('')
+          setCity('')
+        } else {
+          setPincodeError('Invalid pincode. Please try again.')
+        }
+      })
+      .catch(() => { if (!cancelled) setPincodeError('Could not resolve pincode. Check your connection.') })
+      .finally(() => { if (!cancelled) setPincodeLoading(false) })
+    return () => { cancelled = true }
+  }, [pincode])
+
   const [heroSlide, setHeroSlide] = useState(0)
   const heroHovered = useRef(false)
   const HERO_SLIDES = 3
@@ -128,8 +170,18 @@ export default function ConsultDietitian() {
     return () => clearInterval(t)
   }, [])
 
-  // Cities for the selected state (local map, keyed by state code)
-  const cities = stateCode ? getCitiesOfState(stateCode).map(c => c.name) : []
+  // Fetch cities from countriesnow.space whenever state changes (same as registration)
+  useEffect(() => {
+    if (!stateName) { setCities([]); return }
+    const apiState = COUNTRIESNOW_STATE_MAP[stateName] ?? stateName
+    setCitiesLoading(true)
+    setCities([])
+    fetch(`https://countriesnow.space/api/v0.1/countries/state/cities/q?country=India&state=${encodeURIComponent(apiState)}`)
+      .then(r => r.json())
+      .then(res => { if (!res.error) setCities(res.data ?? []) })
+      .catch(() => {})
+      .finally(() => setCitiesLoading(false))
+  }, [stateName])
 
   useEffect(() => {
     dietitianApi.getSpecializations()
@@ -158,7 +210,7 @@ export default function ConsultDietitian() {
   // When filters change while past page 1, we reset page and bail out early;
   // the resulting page state update re-triggers this effect with page=1.
   useEffect(() => {
-    const filterKey = JSON.stringify([debouncedSearch, activeCategory, sort, gender, stateName, city, specialization, experience, language, availableNow, debouncedFeeMin, debouncedFeeMax])
+    const filterKey = JSON.stringify([debouncedSearch, activeCategory, sort, gender, stateName, city, specialization, experience, language, availableNow, debouncedFeeMin, debouncedFeeMax, pincodeLocation?.city])
     const filtersChanged = filterKey !== filtersRef.current
     filtersRef.current = filterKey
 
@@ -171,7 +223,7 @@ export default function ConsultDietitian() {
       search:         debouncedSearch || undefined,
       specialization: activeCategory !== ALL_CATEGORY ? activeCategory : (specialization || undefined),
       gender:         gender !== 'all' ? gender : undefined,
-      location:       city || stateName || undefined,
+      location:       pincodeLocation?.city || city || stateName || undefined,
       language:       language || undefined,
       available_now:  availableNow || undefined,
       min_fee: debouncedFeeMin > FEE_RANGE_MIN ? debouncedFeeMin : undefined,
@@ -182,8 +234,14 @@ export default function ConsultDietitian() {
       ...experienceRange(experience),
     }
     let cancelled = false
-    if (page === 1) { setLoading(true); setResults([]) }
-    else setLoadingMore(true)
+    if (page === 1) {
+      setFiltering(true)
+      setLoading(true)
+      // Don't clear results — keep old cards visible at reduced opacity while re-fetching
+      // so the page doesn't collapse and cause a layout jump
+    } else {
+      setLoadingMore(true)
+    }
     setError(null)
     dietitianApi.listDietitians(params)
       .then(({ data, meta }) => {
@@ -192,10 +250,15 @@ export default function ConsultDietitian() {
           setMeta(meta)
         }
       })
-      .catch(err => { if (!cancelled) { setError(err?.message ?? 'Failed to load dietitians'); if (page === 1) setResults([]) } })
-      .finally(() => { if (!cancelled) { setLoading(false); setLoadingMore(false) } })
+      .catch(err => {
+        if (!cancelled) {
+          setError(err?.message ?? 'Failed to load dietitians')
+          if (page === 1) setResults([])
+        }
+      })
+      .finally(() => { if (!cancelled) { setLoading(false); setFiltering(false); setLoadingMore(false) } })
     return () => { cancelled = true }
-  }, [debouncedSearch, activeCategory, sort, page, gender, stateName, city, specialization, experience, language, availableNow, debouncedFeeMin, debouncedFeeMax])
+  }, [debouncedSearch, activeCategory, sort, page, gender, stateName, city, specialization, experience, language, availableNow, debouncedFeeMin, debouncedFeeMax, pincodeLocation?.city])
 
   // IntersectionObserver — load next page when sentinel enters view
   const loadMore = useCallback(() => {
@@ -231,6 +294,9 @@ export default function ConsultDietitian() {
     setAvailableNow(false)
     setFeeMin(FEE_RANGE_MIN)
     setFeeMax(FEE_RANGE_MAX)
+    setPincode('')
+    setPincodeLocation(null)
+    setPincodeError('')
   }
 
   return (
@@ -437,6 +503,36 @@ export default function ConsultDietitian() {
             <button className="cd-clear-btn" onClick={clearFilters}>Clear All</button>
           </div>
 
+          {/* 0 — Pincode */}
+          <div className="cd-filter-group">
+            <p className="cd-filter-label">Pincode</p>
+            <div className="cd-pincode-field-wrap">
+              <input
+                className={`cd-pincode-field-input${pincodeError ? ' cd-pincode-field-input--err' : ''}`}
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter 6-digit pincode"
+                value={pincode}
+                onChange={e => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              />
+              {pincodeLoading && <span className="cd-spinner cd-spinner--sm cd-pincode-field-spinner" />}
+              {pincodeLocation && !pincodeLoading && (
+                <button
+                  className="cd-pincode-field-clear"
+                  onClick={() => { setPincode(''); setPincodeLocation(null); setPincodeError('') }}
+                  aria-label="Clear pincode filter"
+                >×</button>
+              )}
+            </div>
+            {pincodeError && <p className="cd-pincode-field-error">{pincodeError}</p>}
+            {pincodeLocation && (
+              <p className="cd-pincode-field-resolved">
+                {pincodeLocation.city}, {pincodeLocation.state}
+              </p>
+            )}
+          </div>
+
           {/* 1 — Availability */}
           <div className="cd-filter-group">
             <p className="cd-filter-label">Availability</p>
@@ -532,9 +628,11 @@ export default function ConsultDietitian() {
             />
           </div>
 
-          {/* 7 — Location */}
-          <div className="cd-filter-group">
-            <p className="cd-filter-label">State</p>
+          {/* 7 — Location (disabled when pincode filter is active) */}
+          <div className={`cd-filter-group${pincodeLocation ? ' cd-filter-group--muted' : ''}`}>
+            <p className="cd-filter-label">
+              State {pincodeLocation && <span className="cd-filter-label-hint">(pincode active)</span>}
+            </p>
             <SearchableSelect
               options={IN_STATES.map(s => ({ value: s.isoCode, label: s.name }))}
               value={stateCode}
@@ -543,21 +641,32 @@ export default function ConsultDietitian() {
                 setStateCode(code)
                 setStateName(name)
                 setCity('')
+                setPincode('')
+                setPincodeLocation(null)
+                setPincodeError('')
               }}
               placeholder="Select state"
               searchPlaceholder="Search state..."
+              disabled={!!pincodeLocation}
             />
           </div>
 
-          <div className="cd-filter-group">
-            <p className="cd-filter-label">City</p>
+          <div className={`cd-filter-group${pincodeLocation ? ' cd-filter-group--muted' : ''}`}>
+            <p className="cd-filter-label">
+              City {pincodeLocation && <span className="cd-filter-label-hint">(pincode active)</span>}
+            </p>
             <SearchableSelect
               options={cities.map(c => ({ value: c, label: c }))}
               value={city}
-              onChange={setCity}
-              placeholder={!stateCode ? 'Select a state first' : 'Select city'}
+              onChange={v => {
+                setCity(v)
+                setPincode('')
+                setPincodeLocation(null)
+                setPincodeError('')
+              }}
+              placeholder={citiesLoading ? 'Loading cities…' : !stateCode ? 'Select a state first' : 'Select city'}
               searchPlaceholder="Search city..."
-              disabled={!stateCode}
+              disabled={!!pincodeLocation || !stateCode || citiesLoading}
             />
           </div>
 
@@ -607,12 +716,12 @@ export default function ConsultDietitian() {
           </div>
 
           {/* Dietitian Cards */}
-          <div className="cd-cards">
-            {loading ? (
+          <div className={`cd-cards${filtering && results.length > 0 ? ' cd-cards--filtering' : ''}`}>
+            {loading && results.length === 0 ? (
               <p className="cd-no-results">Loading dietitians…</p>
             ) : error ? (
               <p className="cd-no-results">{error}</p>
-            ) : results.length === 0 ? (
+            ) : !loading && !filtering && results.length === 0 ? (
               <p className="cd-no-results">No dietitians found matching your filters.</p>
             ) : (
               results.map(d => {
@@ -633,6 +742,9 @@ export default function ConsultDietitian() {
                         {d.full_name} {d.is_verified && <span className="cd-verified">✓</span>}
                       </h3>
                       <p className="cd-card-title">{d.title}</p>
+                      <span className="cd-meta-clinic" style={d.clinic_address ? undefined : { visibility: 'hidden' }}>
+                        <i className="fa-solid fa-hospital-user" /> In-Clinic Available
+                      </span>
                       <div className="cd-card-rating-row">
                         <div className="cd-card-rating">
                           {d.rating > 0 ? (
@@ -696,10 +808,15 @@ export default function ConsultDietitian() {
 
                   {/* ── Actions ── */}
                   <div className="cd-card-actions">
-                    <span className="cd-view-btn">View Profile →</span>
-                    <button className="cd-consult-btn" onClick={e => { e.stopPropagation(); setConsulting(d) }}>
-                      <MessageCircle size={15} strokeWidth={2.4} /> Consult Now
+                    <span className="cd-view-btn"><i className="fa-regular fa-eye" /> {d.clinic_address ? 'View' : 'See Profile'}</span>
+                    <button className="cd-consult-btn" onClick={e => { e.stopPropagation(); setConsultMode('online'); setConsulting(d) }}>
+                      <MessageCircle size={13} strokeWidth={2.4} /> Book Online
                     </button>
+                    {d.clinic_address && (
+                      <button className="cd-clinic-book-btn" onClick={e => { e.stopPropagation(); setConsultMode('offline'); setConsulting(d) }}>
+                        <i className="fa-solid fa-hospital-user" /> In-Clinic
+                      </button>
+                    )}
                   </div>
                 </div>
                 )
@@ -735,7 +852,7 @@ export default function ConsultDietitian() {
       </div>
 
       {consulting && (
-        <ConsultModal dietitian={consulting} fee={consulting.appointment_fee ?? 0} onClose={() => setConsulting(null)} />
+        <ConsultModal dietitian={consulting} fee={consulting.appointment_fee ?? 0} mode={consultMode} onClose={() => setConsulting(null)} />
       )}
     </main>
   )

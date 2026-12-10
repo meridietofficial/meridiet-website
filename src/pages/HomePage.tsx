@@ -9,6 +9,7 @@ import ConsultJourney from '../components/ConsultJourney'
 import PlansFor from '../components/PlansFor'
 import SamplePlan from '../components/SamplePlan'
 import Pricing from '../components/Pricing'
+import SpinWheel from '../components/SpinWheel'
 import WhyChoose from '../components/WhyChoose'
 import HomeFAQ from '../components/HomeFAQ'
 import TransformationGallery from '../components/TransformationGallery'
@@ -184,6 +185,7 @@ const HomePage = ({ onOpenForm }: { onOpenForm: () => void }) => (
     <PlansFor />
     <SamplePlan onOpenForm={onOpenForm} />
     <Pricing onOpenForm={onOpenForm} />
+    {/* <SpinWheel onOpenForm={onOpenForm} /> */}
     <WhyChoose onOpenForm={onOpenForm} />
     <HomeFAQ />
     <TransformationGallery />

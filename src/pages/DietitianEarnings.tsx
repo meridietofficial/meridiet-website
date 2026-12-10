@@ -47,7 +47,7 @@ export default function DietitianEarnings() {
   const navigate = useNavigate()
   const [period, setPeriod]       = useState<Period>('month')
   const [txTab, setTxTab]         = useState<TxTab>('all')
-  const [sessionTab, setSessionTab] = useState<'video_call' | 'in_person'>('video_call')
+  const [sessionTab, setSessionTab] = useState<'video_call' | 'in_person' | 'manual'>('video_call')
   const [search, setSearch]       = useState('')
 
   const [summary, setSummary]               = useState<EarningsSummary | null>(null)

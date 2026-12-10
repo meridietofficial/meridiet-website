@@ -266,48 +266,75 @@ function PlanDocPreview({ plan, dietitian, isManual, clientForm }: {
   isManual?: boolean
   clientForm?: import('../api/appointment').AppointmentDietForm | null
 }) {
-  const wrapRef = useRef<HTMLDivElement>(null)
+  const outerRef = useRef<HTMLDivElement>(null)
+  const docRef   = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
   const [docHeight, setDocHeight] = useState(PAGE_H)
   useEffect(() => {
     function measure() {
-      const w = wrapRef.current?.parentElement?.clientWidth ?? PAGE_W
-      const h = wrapRef.current?.scrollHeight ?? PAGE_H
+      const w = outerRef.current?.clientWidth ?? PAGE_W
+      const h = docRef.current?.scrollHeight ?? PAGE_H
       setScale(Math.min(1, (w - 8) / PAGE_W))
       setDocHeight(h)
     }
     measure()
+    const t = setTimeout(measure, 200)
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
   }, [])
   const docPlan = planDetailToDoc(plan, clientForm)
 
   const [downloading, setDownloading] = useState(false)
 
   async function handleDownloadPdf() {
-    if (!wrapRef.current || downloading) return
+    if (!docRef.current || downloading) return
     setDownloading(true)
 
-    // Remove the responsive scale transform so html2canvas captures at full A4 resolution
-    const wrap = wrapRef.current
-    const savedTransform    = wrap.style.transform
-    const savedMarginBottom = wrap.style.marginBottom
-    wrap.style.transform    = 'none'
-    wrap.style.marginBottom = '0'
+    const wrap = docRef.current
+
+    // Remove the scale transform before capture so html2canvas sees pages at their
+    // natural 794×1123 CSS size. docRef is position:absolute inside overflow:hidden
+    // so expanding it here causes no visible layout shift.
+    const savedTransform = wrap.style.transform
+    wrap.style.transform = 'none'
+    // Let the browser repaint with the new transform before html2canvas runs.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+
+    // Pre-load all cross-origin images via backend proxy as data URLs to avoid canvas tainting.
+    const API_BASE = import.meta.env.VITE_API_URL ?? 'https://api.meridiet.com/api/v1'
+    const imgs = Array.from(wrap.querySelectorAll<HTMLImageElement>('img'))
+    const restoreSrcs: Array<{ el: HTMLImageElement; src: string }> = []
+    await Promise.all(imgs.map(async img => {
+      const src = img.src
+      if (!src || src.startsWith('data:') || src.startsWith(window.location.origin)) return
+      try {
+        const proxyUrl = `${API_BASE}/utils/proxy-image?url=${encodeURIComponent(src)}`
+        const res  = await fetch(proxyUrl)
+        const blob = await res.blob()
+        const dataUrl = await new Promise<string>(resolve => {
+          const reader = new FileReader()
+          reader.onloadend = () => resolve(reader.result as string)
+          reader.readAsDataURL(blob)
+        })
+        restoreSrcs.push({ el: img, src })
+        img.src = dataUrl
+      } catch { /* leave as-is; logo will be missing in PDF but won't throw */ }
+    }))
 
     try {
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        import('html2canvas'),
+      const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
         import('jspdf'),
+        import('html2canvas'),
       ])
-      const pages = Array.from(wrap.querySelectorAll<HTMLElement>('.dp-page'))
+      const pages = wrap.querySelectorAll<HTMLElement>('.dp-page')
       if (pages.length === 0) return
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [PAGE_W, PAGE_H], hotfixes: ['px_scaling'] })
       for (let i = 0; i < pages.length; i++) {
         const canvas = await html2canvas(pages[i], {
           scale: 2,
-          useCORS: true,
-          allowTaint: true,
+          useCORS: false,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
           width: PAGE_W,
           height: PAGE_H,
           windowWidth: PAGE_W,
@@ -318,9 +345,11 @@ function PlanDocPreview({ plan, dietitian, isManual, clientForm }: {
       }
       const name = (plan.client_name || 'diet-plan').replace(/\s+/g, '-').toLowerCase()
       pdf.save(`${name}-diet-plan.pdf`)
+    } catch {
+      alert('Could not generate PDF. Please try again.')
     } finally {
-      wrap.style.transform    = savedTransform
-      wrap.style.marginBottom = savedMarginBottom
+      restoreSrcs.forEach(({ el, src }) => { el.src = src })
+      wrap.style.transform = savedTransform
       setDownloading(false)
     }
   }
@@ -335,17 +364,29 @@ function PlanDocPreview({ plan, dietitian, isManual, clientForm }: {
             : <><i className="fa-solid fa-download" /> Download as PDF</>}
         </button>
       </div>
-      <div ref={wrapRef}
-        style={{
-          width: PAGE_W,
-          transformOrigin: 'top left',
-          transform: `scale(${scale})`,
-          marginBottom: `${(docHeight * (scale - 1))}px`,
+      <div ref={outerRef} style={{ width: '100%', overflow: 'hidden' }}>
+        <div style={{
+          width: PAGE_W * scale,
+          height: docHeight ? docHeight * scale : 'auto',
+          margin: '0 auto',
+          position: 'relative',
+          overflow: 'hidden',
         }}>
-        {isManual
-          ? <ManualDietPlanDocument plan={docPlan} dietitian={dietitian} />
-          : <DietPlanDocument plan={docPlan} />
-        }
+          <div ref={docRef}
+            style={{
+              width: PAGE_W,
+              transformOrigin: 'top left',
+              transform: `scale(${scale})`,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+            }}>
+            {isManual
+              ? <ManualDietPlanDocument plan={docPlan} dietitian={dietitian} />
+              : <DietPlanDocument plan={docPlan} />
+            }
+          </div>
+        </div>
       </div>
     </div>
   )

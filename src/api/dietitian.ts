@@ -221,6 +221,10 @@ export type DietitianProfile = {
   bio: string | null
   state: string | null
   city: string | null
+  clinic_address: string | null
+  clinic_pincode: string | null
+  clinic_lat: number | null
+  clinic_lng: number | null
   registration_number: string | null
   experience: string | null
   specialization: string[]
@@ -300,6 +304,8 @@ export type DietitianCard = {
   location: string
   city?: string
   state?: string
+  clinic_address?: string | null
+  clinic_pincode?: string | null
   gender?: string
   about?: string | null
   specialization: string[]
@@ -335,6 +341,11 @@ export type DietitianListParams = {
 }
 
 export type PaginationMeta = { page: number; limit: number; total: number; totalPages: number }
+
+export type PincodeLocation = {
+  city: string
+  state: string
+}
 
 type DietitianListResponse = {
   success: boolean

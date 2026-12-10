@@ -19,8 +19,8 @@ export type DietitianOutletContext = {
 const NAV_ITEMS: { icon: string; label: string; route?: string; badge?: number }[] = [
   { icon: 'fa-solid fa-table-columns',   label: 'Dashboard',             route: '/dietitian-dashboard' },
   { icon: 'fa-solid fa-calendar-check',  label: 'Appointments',          route: '/dietitian-appointments' },
-  { icon: 'fa-solid fa-hospital-user',   label: 'Clinic Patients',       route: '/dietitian-clinic-patients' },
-  { icon: 'fa-solid fa-users',           label: 'My Clients',            route: '/dietitian-my-clients' },
+  { icon: 'fa-solid fa-calendar-plus',    label: 'Offline Appointments',  route: '/dietitian-clinic-patients' },
+  { icon: 'fa-solid fa-users',           label: 'Clients',               route: '/dietitian-my-clients' },
   { icon: 'fa-solid fa-bowl-food',       label: 'Diet Plans',            route: '/dietitian-diet-plans' },
   { icon: 'fa-solid fa-pen-to-square',  label: 'Manual Diet Plans',     route: '/dietitian-diet-plans/manual' },
   // { icon: 'fa-solid fa-comments',        label: 'Chat',                  route: '/dietitian-chat' },
@@ -167,7 +167,7 @@ export default function DietitianLayout() {
   const activeNav = isManualDetailRoute
     ? 'Manual Diet Plans'
     : isClinicDetailRoute
-      ? 'Clinic Patients'
+      ? 'Offline Appointments'
       : NAV_ITEMS
         .filter(i => i.route && (pathname === i.route || pathname.startsWith(i.route + '/')))
         .sort((a, b) => (b.route?.length ?? 0) - (a.route?.length ?? 0))[0]?.label ?? 'Dashboard'

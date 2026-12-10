@@ -46,6 +46,8 @@ const Calculators             = lazy(() => import('./pages/Calculators'))
 const WomenEmpowerment        = lazy(() => import('./pages/WomenEmpowerment'))
 const SponsorCohort           = lazy(() => import('./pages/SponsorCohort'))
 const NutritionistCourse      = lazy(() => import('./pages/NutritionistCourse'))
+const Courses                 = lazy(() => import('./pages/Courses'))
+const CourseDetail            = lazy(() => import('./pages/CourseDetail'))
 const Blog                    = lazy(() => import('./pages/Blog'))
 const BlogList                = lazy(() => import('./pages/BlogList'))
 const BlogPost                = lazy(() => import('./pages/BlogPost'))
@@ -134,6 +136,8 @@ function AppInner() {
           <Route path="/calculators"              element={<Calculators />} />
           <Route path="/women-empowerment"        element={<WomenEmpowerment />} />
           <Route path="/sponsor-cohort"           element={<SponsorCohort />} />
+          <Route path="/courses"                element={<Courses />} />
+          <Route path="/courses/:slug"          element={<CourseDetail />} />
           <Route path="/nutritionist-course"    element={<NutritionistCourse />} />
           <Route path="/consult-dietitian"         element={<ConsultDietitian />} />
           <Route path="/consult-dietitian/success" element={<ConsultDietitian />} />

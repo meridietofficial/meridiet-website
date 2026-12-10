@@ -29,6 +29,7 @@ const STATUS_META: Record<string, { label: string; color: string }> = {
 const SESSION_TYPE_META: Record<string, { label: string; icon: string }> = {
   video_call: { label: 'Video Call', icon: 'fa-solid fa-video'        },
   in_person:  { label: 'In-Person',  icon: 'fa-solid fa-location-dot' },
+  manual:     { label: 'Walk-in',    icon: 'fa-solid fa-person-walking'},
   chat:       { label: 'Chat',       icon: 'fa-solid fa-comment'      },
 }
 
@@ -131,7 +132,7 @@ export default function DietitianClinicPatients() {
   const [addForm, setAddForm] = useState({
     name: '', phone: '', email: '',
     date: new Date().toLocaleDateString('en-CA'),
-    slot: '', duration: '30', sessionType: 'in_person',
+    slot: '', duration: '30', sessionType: 'manual',
     fee: '0', paymentMethod: '', paymentCollected: false, notes: '',
   })
 
@@ -166,7 +167,7 @@ export default function DietitianClinicPatients() {
   }, [reschedule?.session.id])
 
   useEffect(() => {
-    if (!addOpen || !profile) return
+    if (!addOpen || !profile?.id) return
     setAddSlotsLoading(true)
     appointmentApi.getSlots(profile.id, 14)
       .then(s => setAddSlots(s))
@@ -263,8 +264,9 @@ export default function DietitianClinicPatients() {
     setAddForm({
       name: '', phone: '', email: '',
       date: new Date().toLocaleDateString('en-CA'),
-      slot: '', duration: '30', sessionType: 'in_person',
-      fee: '0', paymentMethod: '', paymentCollected: false, notes: '',
+      slot: '', duration: '30', sessionType: 'manual',
+      fee: profile?.appointment_fee ? String(profile.appointment_fee) : '0',
+      paymentMethod: '', paymentCollected: false, notes: '',
     })
     setAddError(null)
     setAddCustomTime(false)
@@ -284,7 +286,6 @@ export default function DietitianClinicPatients() {
         ...(addForm.phone        ? { phone: addForm.phone }                                             : {}),
         ...(addForm.email        ? { email: addForm.email }                                             : {}),
         ...(addForm.duration     ? { duration: Number(addForm.duration) }                               : {}),
-        ...(addForm.sessionType  ? { session_type: addForm.sessionType as 'in_person' | 'video_call' }  : {}),
         fee: Number(addForm.fee) || 0,
         ...(addForm.paymentMethod ? { payment_method: addForm.paymentMethod as 'cash' | 'upi' | 'card' | 'other' } : {}),
         payment_collected: addForm.paymentCollected,
@@ -325,13 +326,13 @@ export default function DietitianClinicPatients() {
 
   return (
     <div className="ap-root">
-      <SEO noIndex={true} title="Clinic Patients" description="Clinic patients — private dietitian area." />
+      <SEO noIndex={true} title="Offline Appointments" description="My patients — private dietitian area." />
 
       {/* ── Header ── */}
       <div className="ap-header">
         <div>
-          <h1 className="ap-title">Clinic Patients</h1>
-          <p className="ap-subtitle">Walk-in and offline appointments managed by you</p>
+          <h1 className="ap-title">Offline Appointments</h1>
+          <p className="ap-subtitle">Manually added appointments managed by you</p>
         </div>
         <div className="ap-header-right">
           <div className="ap-header-stats">
@@ -395,7 +396,7 @@ export default function DietitianClinicPatients() {
           {loading && (
             <div className="ap-empty">
               <span className="ap-empty-icon">⏳</span>
-              <p className="ap-empty-text">Loading clinic patients…</p>
+              <p className="ap-empty-text">Loading offline appointments…</p>
             </div>
           )}
 
@@ -409,7 +410,7 @@ export default function DietitianClinicPatients() {
           {!loading && !error && groups.length === 0 && (
             <div className="ap-empty">
               <span className="ap-empty-icon">🏥</span>
-              <p className="ap-empty-text">No clinic appointments found</p>
+              <p className="ap-empty-text">No offline appointments found</p>
               <button className="ap-add-offline-btn" style={{ marginTop: 12 }} onClick={openAdd}>
                 <i className="fa-solid fa-plus" /> Add Appointment
               </button>
@@ -459,7 +460,7 @@ export default function DietitianClinicPatients() {
                               <div className="ap-name-row">
                                 <span className="ap-name">{s.client.name}</span>
                                 <span className={`ap-status ap-status--${meta.color}`}>{meta.label}</span>
-                                <span className="ap-source-badge ap-source-badge--offline">Offline</span>
+                                <span className="ap-source-badge ap-source-badge--walkin">Walk-in</span>
                               </div>
                               <div className="ap-meta-row">
                                 <span className="ap-meta-pill">
@@ -744,7 +745,7 @@ export default function DietitianClinicPatients() {
           <div className="cr-modal" style={{ maxWidth: 560 }} onClick={e => e.stopPropagation()}>
             <div className="cr-modal-header">
               <h3 className="cr-modal-title">
-                <i className="fa-solid fa-calendar-plus" /> Add Clinic Appointment
+                <i className="fa-solid fa-calendar-plus" /> Add Appointment
               </h3>
               <button className="cr-detail-close" onClick={() => setAddOpen(false)}>
                 <i className="fa-solid fa-xmark" />
@@ -847,7 +848,7 @@ export default function DietitianClinicPatients() {
               <div className="offline-field">
                 <label>Session Type</label>
                 <div className="cr-modal-input" style={{ display: 'flex', alignItems: 'center', gap: 7, color: '#374151', background: '#f9fafb', cursor: 'default' }}>
-                  <i className="fa-solid fa-location-dot" style={{ color: '#6366f1' }} /> In-Person
+                  <i className="fa-solid fa-person-walking" style={{ color: '#6366f1' }} /> Walk-in (Manual)
                 </div>
               </div>
               <div className="offline-field">

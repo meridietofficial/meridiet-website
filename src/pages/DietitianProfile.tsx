@@ -112,6 +112,7 @@ export default function DietitianProfile() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
   const [fee, setFee] = useState(FALLBACK_FEE)
 
+  const [consultMode, setConsultMode] = useState<'online' | 'offline'>('online')
   const [showAuthGate, setShowAuthGate] = useState(false)
   const [pendingBook, setPendingBook] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -155,6 +156,7 @@ export default function DietitianProfile() {
         name: user.full_name ?? '',
         email: user.email || undefined,
         phone: user.phone_number || undefined,
+        session_type: consultMode === 'offline' ? 'in_person' : 'video_call',
         fee: consultFee,
       })
       await loadRazorpay()
@@ -354,6 +356,21 @@ export default function DietitianProfile() {
                   </>
                 )}
               </div>
+
+              {/* Clinic Address — inside the profile card */}
+              {d.clinic_address && (
+                <>
+                  <div className="dp-stats-top-line" style={{ marginTop: 10 }} />
+                  <div className="dp-clinic-addr">
+                    <i className="fa-solid fa-hospital-user dp-clinic-icon" />
+                    <p className="dp-clinic-text">
+                      <span className="dp-clinic-label">Clinic Address : </span>{' '}
+                      {[d.clinic_address, d.city, d.state].filter(Boolean).join(', ')}
+                      {d.clinic_pincode && <span className="dp-clinic-pin"> — {d.clinic_pincode}</span>}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* About */}
@@ -539,6 +556,35 @@ export default function DietitianProfile() {
           <aside className="dp-right">
             <div className="dp-booking-card">
 
+              {/* Mode toggle — only when clinic exists */}
+              {d.clinic_address && (
+                <div className="dp-mode-tabs">
+                  <button
+                    className={`dp-mode-tab${consultMode === 'online' ? ' dp-mode-tab--active' : ''}`}
+                    onClick={() => setConsultMode('online')}
+                  >
+                    <i className="fa-solid fa-video" /> Online
+                  </button>
+                  <button
+                    className={`dp-mode-tab${consultMode === 'offline' ? ' dp-mode-tab--active dp-mode-tab--clinic' : ''}`}
+                    onClick={() => setConsultMode('offline')}
+                  >
+                    <i className="fa-solid fa-hospital-user" /> In-Clinic
+                  </button>
+                </div>
+              )}
+
+              {/* Clinic address note in offline mode */}
+              {consultMode === 'offline' && d.clinic_address && (
+                <div className="dp-clinic-note">
+                  <i className="fa-solid fa-location-dot" />
+                  <span>
+                    {[d.clinic_address, d.city, d.state].filter(Boolean).join(', ')}
+                    {d.clinic_pincode && ` — ${d.clinic_pincode}`}
+                  </span>
+                </div>
+              )}
+
               {/* Fee */}
               {(d.appointment_fee ?? 0) > 0 && (
                 <div className="dp-fee-row">
@@ -635,7 +681,7 @@ export default function DietitianProfile() {
               {bookingError && <p className="dp-booking-error">{bookingError}</p>}
 
               <button
-                className="dp-consult-btn"
+                className={`dp-consult-btn${consultMode === 'offline' ? ' dp-consult-btn--clinic' : ''}`}
                 disabled={submitting || (availDates.length > 0 && !selectedSlot)}
                 onClick={() => {
                   if (!d || !currentDate || !selectedSlot) return
@@ -643,7 +689,12 @@ export default function DietitianProfile() {
                   handleBook(d, currentDate, selectedSlot)
                 }}
               >
-                {submitting ? 'Processing…' : 'Book Consultation →'}
+                {submitting
+                  ? 'Processing…'
+                  : consultMode === 'offline'
+                    ? <><i className="fa-solid fa-hospital-user" /> Book In-Clinic →</>
+                    : 'Book Consultation →'
+                }
               </button>
 
               <div className="dp-trust-mini">

@@ -55,7 +55,7 @@ export type TransactionItem = {
   client_avatar: string | null
   plan_name: string | null
   date: string
-  session_type: 'video_call' | 'in_person'
+  session_type: 'video_call' | 'in_person' | 'manual'
   payment_status: 'paid' | 'pending' | 'refunded' | 'missed'
   gross_amount: number
   platform_commission: number
@@ -174,7 +174,7 @@ const earningsApi = {
 
   async getTransactions(params: {
     status?: string
-    session_type?: 'video_call' | 'in_person'
+    session_type?: 'video_call' | 'in_person' | 'manual'
     search?: string
     page?: number
     limit?: number

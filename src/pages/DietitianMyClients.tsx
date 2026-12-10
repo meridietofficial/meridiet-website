@@ -75,12 +75,12 @@ export default function DietitianMyClients() {
 
   return (
     <div className="mc-root">
-      <SEO noIndex={true} title="My Clients" description="My clients — private dietitian area." />
+      <SEO noIndex={true} title="Clients" description="My clients — private dietitian area." />
 
       {/* ── Header ── */}
       <div className="mc-header">
         <div>
-          <h1 className="mc-title">My Clients</h1>
+          <h1 className="mc-title">Clients</h1>
           <p className="mc-subtitle">Track progress, manage plans, and stay connected with your clients</p>
         </div>
         <div className="mc-header-stats">

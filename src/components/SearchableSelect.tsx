@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDown, Search } from 'lucide-react'
 
 export type SelectOption = {
@@ -28,20 +29,57 @@ const SearchableSelect = ({
 }: Props) => {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({})
   const wrapRef  = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // Calculate fixed position for the portal dropdown
+  useEffect(() => {
+    if (!open || !wrapRef.current) return
+    const rect = wrapRef.current.getBoundingClientRect()
+    const viewportHeight = window.innerHeight
+    const spaceBelow = viewportHeight - rect.bottom
+    const dropdownMaxHeight = 260 // matches ss-list max-height + search row
+
+    // Flip above if not enough space below
+    const showAbove = spaceBelow < dropdownMaxHeight && rect.top > dropdownMaxHeight
+    setDropdownStyle({
+      position: 'fixed',
+      top: showAbove ? rect.top - dropdownMaxHeight - 4 : rect.bottom + 4,
+      left: rect.left,
+      minWidth: rect.width,
+      maxWidth: Math.min(340, window.innerWidth - rect.left - 12),
+      zIndex: 9999,
+    })
+  }, [open])
 
   useEffect(() => {
     if (!open) return
     setTimeout(() => inputRef.current?.focus(), 0)
-    const handler = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false)
-        setSearch('')
-      }
+
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (wrapRef.current?.contains(target)) return
+      const portal = document.getElementById('ss-portal')
+      if (portal?.contains(target)) return
+      setOpen(false)
+      setSearch('')
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+
+    // Close on scroll only when scrolling happens OUTSIDE the dropdown portal
+    const handleScroll = (e: Event) => {
+      const portal = document.getElementById('ss-portal')
+      if (portal?.contains(e.target as Node)) return
+      setOpen(false)
+      setSearch('')
+    }
+
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('scroll', handleScroll, true)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('scroll', handleScroll, true)
+    }
   }, [open])
 
   // When searching, keep group headers only if they precede at least one match
@@ -73,11 +111,20 @@ const SearchableSelect = ({
         <span className={selectedLabel ? 'ss-value' : 'ss-placeholder'}>
           {selectedLabel || placeholder}
         </span>
+        {selectedLabel && !disabled && (
+          <span
+            role="button"
+            className="ss-trigger-clear"
+            onClick={e => { e.stopPropagation(); onChange(''); setOpen(false); setSearch('') }}
+          >
+            ×
+          </span>
+        )}
         <ChevronDown size={14} className={`ss-chevron${open ? ' rotated' : ''}`} />
       </button>
 
-      {open && (
-        <div className="ss-dropdown">
+      {open && createPortal(
+        <div id="ss-portal" className="ss-dropdown" style={dropdownStyle}>
           <div className="ss-search-wrap">
             <Search size={13} className="ss-search-icon" />
             <input
@@ -114,7 +161,8 @@ const SearchableSelect = ({
               <p className="ss-empty">No results for "{search}"</p>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

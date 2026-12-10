@@ -40,7 +40,7 @@ function resolveTitle(path: string): string {
   if (path.startsWith('/dietitian-dashboard'))              return 'Dashboard | MeriDiet'
   if (path.startsWith('/dietitian-profile'))                return 'My Profile | MeriDiet'
   if (path.startsWith('/dietitian-consultation-requests'))  return 'Consultation Requests | MeriDiet'
-  if (path.startsWith('/dietitian-my-clients'))             return 'My Clients | MeriDiet'
+  if (path.startsWith('/dietitian-my-clients'))             return 'Clients | MeriDiet'
   if (path.startsWith('/dietitian-appointments'))           return 'Appointments | MeriDiet'
   if (path.startsWith('/dietitian-diet-plans'))             return 'Diet Plans | MeriDiet'
   if (path.startsWith('/dietitian-chat'))                   return 'Chat | MeriDiet'

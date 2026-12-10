@@ -516,7 +516,7 @@ export default function NutritionistCourse() {
           <div className="cp-new-hero-stat">
             <span className="cp-new-hero-stat-icon"><i className="fa-solid fa-layer-group" /></span>
             <div className="cp-new-hero-stat-text">
-              <span className="cp-new-hero-stat-val">13 Comprehensive</span>
+              <span className="cp-new-hero-stat-val">17 Comprehensive</span>
               <span className="cp-new-hero-stat-label">Modules</span>
             </div>
           </div>

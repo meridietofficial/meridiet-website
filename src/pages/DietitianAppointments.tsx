@@ -30,6 +30,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 const SESSION_TYPE_META: Record<string, { label: string; icon: string }> = {
   video_call: { label: 'Video Call', icon: 'fa-solid fa-video'        },
   in_person:  { label: 'In-Person',  icon: 'fa-solid fa-location-dot' },
+  manual:     { label: 'Walk-in',    icon: 'fa-solid fa-person-walking'},
   chat:       { label: 'Chat',       icon: 'fa-solid fa-comment'      },
 }
 
@@ -183,6 +184,7 @@ export default function DietitianAppointments() {
     appointmentApi.getDietitianSessions({
       tab,
       search: debouncedSearch || undefined,
+      excludeSource: 'dietitian',
     }).then(res => {
       if (aborted) return
       setSummary(res.data.summary)
@@ -402,11 +404,11 @@ export default function DietitianAppointments() {
                             <div className="ap-name-row">
                               <span className="ap-name">{s.client.name}</span>
                               <span className={`ap-status ap-status--${meta.color}`}>{meta.label}</span>
-                              {s.appointment_source === 'dietitian' && (
-                                <span className="ap-source-badge ap-source-badge--offline">Offline</span>
-                              )}
-                              {s.appointment_source === 'platform' && (
+                              {s.session_type === 'video_call' && (
                                 <span className="ap-source-badge ap-source-badge--online">Online</span>
+                              )}
+                              {s.session_type === 'in_person' && (
+                                <span className="ap-source-badge ap-source-badge--clinic">In-Clinic</span>
                               )}
                               {s.appointment_source === 'admin' && (
                                 <span className="ap-source-badge ap-source-badge--online">Free Consult</span>
@@ -461,12 +463,14 @@ export default function DietitianAppointments() {
                           <div className="ap-card-actions">
                             {s.status === 'confirmed' && (
                               <>
-                                <button
-                                  className="ap-btn-primary"
-                                  onClick={e => { e.stopPropagation(); startCall(s.id, s.client.name) }}
-                                >
-                                  <i className="fa-solid fa-video" /> Join
-                                </button>
+                                {s.session_type === 'video_call' && (
+                                  <button
+                                    className="ap-btn-primary"
+                                    onClick={e => { e.stopPropagation(); startCall(s.id, s.client.name) }}
+                                  >
+                                    <i className="fa-solid fa-video" /> Join
+                                  </button>
+                                )}
                                 {/* For upcoming: create plan if none, or edit if draft */}
                                 {(!s.diet_plan || s.diet_plan.status === 'draft') && (
                                   <button

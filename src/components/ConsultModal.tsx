@@ -72,10 +72,11 @@ function expandToSlots(ranges: string[], stepMin = SLOT_MINUTES): { start: strin
 type ConsultModalProps = {
   dietitian: DietitianCard
   fee: number
+  mode?: 'online' | 'offline'
   onClose: () => void
 }
 
-export default function ConsultModal({ dietitian, fee, onClose }: ConsultModalProps) {
+export default function ConsultModal({ dietitian, fee, mode = 'online', onClose }: ConsultModalProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -136,6 +137,7 @@ export default function ConsultModal({ dietitian, fee, onClose }: ConsultModalPr
         name: user?.full_name ?? '',
         email: user?.email || undefined,
         phone: user?.phone_number || undefined,
+        session_type: mode === 'offline' ? 'in_person' : 'video_call',
         fee: consultFee,
       })
 
@@ -246,8 +248,24 @@ export default function ConsultModal({ dietitian, fee, onClose }: ConsultModalPr
                 {fullData.full_name} {fullData.is_verified && <span className="cm-verified">✓</span>}
               </h3>
               <p className="cm-title">{fullData.title}</p>
+
+              {/* Booking type badge */}
+              <div className={`cm-mode-badge ${mode === 'offline' ? 'cm-mode-badge--clinic' : 'cm-mode-badge--online'}`}>
+                {mode === 'offline'
+                  ? <><i className="fa-solid fa-hospital-user" /> In-Clinic Booking</>
+                  : <><i className="fa-solid fa-video" /> Online Booking</>
+                }
+              </div>
+
               <p className="cm-meta">⏱ {fullData.experience}</p>
               <p className="cm-meta">📍 {fullData.location}</p>
+              {mode === 'offline' && fullData.clinic_address && (
+                <p className="cm-meta cm-meta--clinic">
+                  <i className="fa-solid fa-hospital-user" />
+                  {[fullData.clinic_address, fullData.city, fullData.state].filter(Boolean).join(', ')}
+                  {fullData.clinic_pincode && <> — {fullData.clinic_pincode}</>}
+                </p>
+              )}
 
               {fullData.specialization.length > 0 && (
                 <div className="cm-side-block">
@@ -266,7 +284,9 @@ export default function ConsultModal({ dietitian, fee, onClose }: ConsultModalPr
               )}
 
               <div className="cm-side-plan">
-                <p className="cm-plan-name">1-on-1 Consultation</p>
+                <p className="cm-plan-name">
+                  {mode === 'offline' ? 'In-Clinic Consultation' : 'Online Consultation'}
+                </p>
                 <p className="cm-side-price">
                   ₹{consultFee.toLocaleString('en-IN')}
                   <span>/ 30 days</span>

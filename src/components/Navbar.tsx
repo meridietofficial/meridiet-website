@@ -126,7 +126,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
             <li><NavLink to="/consult-dietitian" onClick={() => setMenuOpen(false)}>Consult Dietitian</NavLink></li>
             <li><NavLink to="/for-dietitians" onClick={() => setMenuOpen(false)}>For Dietitians</NavLink></li>
             <li><NavLink to="/nutritionist-course" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'active' : ''}>
-              Courses <span className="navbar-new-badge">New</span>
+              Courses {/* <span className="navbar-new-badge">New</span> */}
             </NavLink></li>
             <li><NavLink to="/women-empowerment" onClick={() => setMenuOpen(false)}>Women Empowerment</NavLink></li>
             <li><NavLink to="/about" onClick={() => setMenuOpen(false)}>About Us</NavLink></li>

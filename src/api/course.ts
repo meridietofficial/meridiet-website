@@ -3,12 +3,33 @@ import ENDPOINTS from './endpoints'
 
 // ── Request bodies ──────────────────────────────────────────────
 export type SendOtpBody       = { phone: string }
-export type EnquiryBody       = { name: string; email: string; phone: string; otp: string; qualification?: string; message?: string }
-export type EnrollBody        = { name: string; email: string; phone: string; otp: string; payment_plan?: 'full' | 'emi' }
+export type EnquiryBody       = { name: string; email: string; phone: string; otp: string; course_id?: number; qualification?: string; message?: string }
+export type EnrollBody        = { name: string; email: string; phone: string; otp: string; course_id?: number; payment_plan?: 'full' | 'emi' }
 export type CreateOrderBody   = { enrollment_id: number; coupon_code?: string }
 export type VerifyPaymentBody = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }
 export type FailedPaymentBody = { razorpay_order_id: string }
 export type ValidateCouponBody = { code: string; amount: number }
+
+// ── Course list/detail shapes ───────────────────────────────────
+export type CourseItem = {
+  id: number
+  title: string
+  slug: string
+  description: string | null
+  syllabus: string | null
+  type: 'short' | 'long'
+  duration: string | null
+  language: string | null
+  eligibility: string | null
+  fee: number
+  original_fee: number | null
+  emi_enabled: 0 | 1
+  intro_video_id: string | null
+  is_active: 0 | 1
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
 
 // ── Response shapes ─────────────────────────────────────────────
 type Ok<T> = { success: true; message: string; data: T }
@@ -62,6 +83,12 @@ export type VerifyData = {
 
 // ── API ─────────────────────────────────────────────────────────
 const courseApi = {
+  listCourses: () =>
+    apiClient.apiGet<Ok<CourseItem[]>>(ENDPOINTS.course.list),
+
+  getCourse: (slug: string) =>
+    apiClient.apiGet<Ok<CourseItem>>(`${ENDPOINTS.course.detail}/${slug}`),
+
   sendOtp: (body: SendOtpBody) =>
     apiClient.apiPost<Ok<null>>(ENDPOINTS.course.sendOtp, body),
 

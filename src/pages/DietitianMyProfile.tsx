@@ -8,6 +8,7 @@ import { ApiError } from '../api/client'
 import accountsApi, { LinkedAccount } from '../api/accounts'
 import banksApi, { Bank } from '../api/banks'
 import SearchableSelect from '../components/SearchableSelect'
+import ClinicMap from '../components/ClinicMap'
 import SpecializationInput from '../components/SpecializationInput'
 import { IN_STATES } from '../data/indiaCities'
 import { type DietitianOutletContext } from '../components/DietitianLayout'
@@ -155,27 +156,6 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
   const [aboutText, setAboutText] = useState('')
   useEffect(() => { setAboutText(profile?.bio ?? '') }, [profile?.bio])
 
-  const handleEditSave = async () => {
-    if (!personalEdit) { setPersonalEdit(true); return }
-    setSaving(true)
-    const ok = await save({
-      dateOfBirth: form.date_of_birth || null,
-      gender:      form.gender || null,
-      state:       form.state || null,
-      city:        form.city || null,
-    })
-    setSaving(false)
-    if (ok) setPersonalEdit(false)
-  }
-
-  const handleAboutSave = async () => {
-    if (!aboutEdit) { setAboutEdit(true); return }
-    setAboutSaving(true)
-    const ok = await save({ bio: aboutText || null })
-    setAboutSaving(false)
-    if (ok) setAboutEdit(false)
-  }
-
   // ── Personal info editable form ──
   const emptyPersonal = {
     full_name: '', email: '', phone_code: '', phone_number: '',
@@ -183,9 +163,18 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
   }
   const [personalEdit, setPersonalEdit] = useState(false)
   const [form, setForm] = useState(emptyPersonal)
+
+  // ── Clinic address form ──
+  const [clinicEdit, setClinicEdit] = useState(false)
+  const [clinicSaving, setClinicSaving] = useState(false)
   const [stateCode, setStateCode] = useState('')
   const [cities, setCities] = useState<string[]>([])
   const [citiesLoading, setCitiesLoading] = useState(false)
+  const [clinicAddress, setClinicAddress] = useState('')
+  const [clinicPincode, setClinicPincode] = useState('')
+  const [clinicLat, setClinicLat] = useState('')
+  const [clinicLng, setClinicLng] = useState('')
+
   useEffect(() => {
     if (!profile) return
     setForm({
@@ -199,6 +188,10 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
       city:          profile.city ?? '',
     })
     setStateCode(IN_STATES.find(s => s.name === profile.state)?.isoCode ?? '')
+    setClinicAddress(profile.clinic_address ?? '')
+    setClinicPincode(profile.clinic_pincode ?? '')
+    setClinicLat(profile.clinic_lat != null ? String(profile.clinic_lat) : '')
+    setClinicLng(profile.clinic_lng != null ? String(profile.clinic_lng) : '')
   }, [profile])
 
   // Load cities whenever the selected state changes (same as registration form)
@@ -219,18 +212,52 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
   const setField = (k: keyof typeof emptyPersonal, v: string) =>
     setForm(p => ({ ...p, [k]: v }))
 
+  const handleEditSave = async () => {
+    if (!personalEdit) { setPersonalEdit(true); return }
+    setSaving(true)
+    const ok = await save({
+      dateOfBirth: form.date_of_birth || null,
+      gender:      form.gender || null,
+    })
+    setSaving(false)
+    if (ok) setPersonalEdit(false)
+  }
+
+  const handleAboutSave = async () => {
+    if (!aboutEdit) { setAboutEdit(true); return }
+    setAboutSaving(true)
+    const ok = await save({ bio: aboutText || null })
+    setAboutSaving(false)
+    if (ok) setAboutEdit(false)
+  }
+
+  const handleClinicSave = async () => {
+    if (!clinicEdit) { setClinicEdit(true); return }
+    setClinicSaving(true)
+    const lat = clinicLat.trim() ? parseFloat(clinicLat) : null
+    const lng = clinicLng.trim() ? parseFloat(clinicLng) : null
+    const ok = await save({
+      state:        form.state || null,
+      city:         form.city || null,
+      clinicAddress: clinicAddress.trim() || null,
+      clinicPincode: clinicPincode.trim() || null,
+      clinicLat:    (!lat || isNaN(lat))  ? null : lat,
+      clinicLng:    (!lng || isNaN(lng)) ? null : lng,
+    })
+    setClinicSaving(false)
+    if (ok) setClinicEdit(false)
+  }
+
   const phoneDisplay = form.phone_number
     ? `${form.phone_code} ${form.phone_number}`.trim()
     : '—'
 
   const PERSONAL_ROWS = [
-    { key: 'full_name',     label: 'Full Name',     icon: 'fa-regular fa-user',          type: 'text',   editable: false, display: orDash(form.full_name) },
-    { key: 'email',         label: 'Email Address', icon: 'fa-regular fa-envelope',      type: 'email',  editable: false, display: orDash(form.email) },
-    { key: 'phone_number',  label: 'Phone Number',  icon: 'fa-solid fa-phone',           type: 'tel',    editable: false, display: phoneDisplay },
-    { key: 'date_of_birth', label: 'Date of Birth', icon: 'fa-regular fa-calendar',      type: 'date',   editable: true,  display: fmtDate(form.date_of_birth) },
-    { key: 'gender',        label: 'Gender',        icon: 'fa-solid fa-venus-mars',      type: 'select', editable: true,  display: orDash(form.gender) },
-    { key: 'state',         label: 'State',         icon: 'fa-solid fa-map-location-dot', type: 'text',  editable: true,  display: orDash(form.state) },
-    { key: 'city',          label: 'City',          icon: 'fa-solid fa-location-dot',    type: 'text',   editable: true,  display: orDash(form.city) },
+    { key: 'full_name',     label: 'Full Name',     icon: 'fa-regular fa-user',     type: 'text',   editable: false, display: orDash(form.full_name) },
+    { key: 'email',         label: 'Email Address', icon: 'fa-regular fa-envelope', type: 'email',  editable: false, display: orDash(form.email) },
+    { key: 'phone_number',  label: 'Phone Number',  icon: 'fa-solid fa-phone',      type: 'tel',    editable: false, display: phoneDisplay },
+    { key: 'date_of_birth', label: 'Date of Birth', icon: 'fa-regular fa-calendar', type: 'date',   editable: true,  display: fmtDate(form.date_of_birth) },
+    { key: 'gender',        label: 'Gender',        icon: 'fa-solid fa-venus-mars', type: 'select', editable: true,  display: orDash(form.gender) },
   ] as const
 
   return (
@@ -254,28 +281,7 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
                 <span className="dmp-info-icon"><i className={row.icon} /></span>
                 <span className="dmp-info-label">{row.label}</span>
                 {personalEdit && row.editable ? (
-                  row.key === 'state' ? (
-                    <SearchableSelect
-                      options={IN_STATES.map(s => ({ value: s.isoCode, label: s.name }))}
-                      value={stateCode}
-                      onChange={code => {
-                        const name = IN_STATES.find(s => s.isoCode === code)?.name ?? ''
-                        setStateCode(code)
-                        setForm(p => ({ ...p, state: name, city: '' }))
-                      }}
-                      placeholder="Select your state"
-                      searchPlaceholder="Search state..."
-                    />
-                  ) : row.key === 'city' ? (
-                    <SearchableSelect
-                      options={cities.map(c => ({ value: c, label: c }))}
-                      value={form.city}
-                      onChange={city => setField('city', city)}
-                      placeholder={citiesLoading ? 'Loading cities…' : !form.state ? 'Select a state first' : 'Select your city'}
-                      searchPlaceholder="Search city..."
-                      disabled={!form.state || citiesLoading}
-                    />
-                  ) : row.type === 'select' ? (
+                  row.type === 'select' ? (
                     <select
                       className="dmp-field-input dmp-info-input"
                       value={form.gender}
@@ -318,6 +324,142 @@ function TabPersonal({ profile, photoSrc, fileRef, onPhotoChange, onSaved, photo
             ? <textarea className="dmp-about-textarea" value={aboutText} onChange={e => setAboutText(e.target.value)} rows={4} />
             : <p className="dmp-about-text">{aboutText || 'No bio added yet.'}</p>
           }
+        </div>
+
+        {/* Clinic Address */}
+        <div className="dmp-card">
+          <div className="dmp-card-header">
+            <h3 className="dmp-card-title">Clinic Address</h3>
+            <button className="dmp-edit-link" disabled={clinicSaving} onClick={handleClinicSave}>
+              {clinicSaving
+                ? <><i className="fa-solid fa-spinner fa-spin" /> Saving…</>
+                : clinicEdit
+                ? <><i className="fa-solid fa-check" /> Save</>
+                : <><i className="fa-solid fa-pen" /> Edit</>}
+            </button>
+          </div>
+          <div className="dmp-info-grid">
+            {/* Full Address */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-house-medical" /></span>
+              <span className="dmp-info-label">Full Address</span>
+              {clinicEdit ? (
+                <input
+                  className="dmp-field-input dmp-info-input"
+                  type="text"
+                  value={clinicAddress}
+                  placeholder="Street, area, landmark…"
+                  onChange={e => setClinicAddress(e.target.value)}
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(clinicAddress)}</span>
+              )}
+            </div>
+            {/* Pincode */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-hashtag" /></span>
+              <span className="dmp-info-label">Pincode</span>
+              {clinicEdit ? (
+                <input
+                  className="dmp-field-input dmp-info-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={clinicPincode}
+                  placeholder="6-digit pincode"
+                  onChange={e => setClinicPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(clinicPincode)}</span>
+              )}
+            </div>
+            {/* City */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-location-dot" /></span>
+              <span className="dmp-info-label">City</span>
+              {clinicEdit ? (
+                <SearchableSelect
+                  options={cities.map(c => ({ value: c, label: c }))}
+                  value={form.city}
+                  onChange={city => setField('city', city)}
+                  placeholder={citiesLoading ? 'Loading cities…' : !form.state ? 'Select a state first' : 'Select city'}
+                  searchPlaceholder="Search city..."
+                  disabled={!form.state || citiesLoading}
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(form.city)}</span>
+              )}
+            </div>
+            {/* State */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-map-location-dot" /></span>
+              <span className="dmp-info-label">State</span>
+              {clinicEdit ? (
+                <SearchableSelect
+                  options={IN_STATES.map(s => ({ value: s.isoCode, label: s.name }))}
+                  value={stateCode}
+                  onChange={code => {
+                    const name = IN_STATES.find(s => s.isoCode === code)?.name ?? ''
+                    setStateCode(code)
+                    setForm(p => ({ ...p, state: name, city: '' }))
+                  }}
+                  placeholder="Select state"
+                  searchPlaceholder="Search state..."
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(form.state)}</span>
+              )}
+            </div>
+            {/* Latitude */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-crosshairs" /></span>
+              <span className="dmp-info-label">Latitude</span>
+              {clinicEdit ? (
+                <input
+                  className="dmp-field-input dmp-info-input"
+                  type="number"
+                  step="any"
+                  value={clinicLat}
+                  placeholder="e.g. 28.6139"
+                  onChange={e => setClinicLat(e.target.value)}
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(clinicLat)}</span>
+              )}
+            </div>
+            {/* Longitude */}
+            <div className="dmp-info-row">
+              <span className="dmp-info-icon"><i className="fa-solid fa-crosshairs" /></span>
+              <span className="dmp-info-label">Longitude</span>
+              {clinicEdit ? (
+                <input
+                  className="dmp-field-input dmp-info-input"
+                  type="number"
+                  step="any"
+                  value={clinicLng}
+                  placeholder="e.g. 77.2090"
+                  onChange={e => setClinicLng(e.target.value)}
+                />
+              ) : (
+                <span className="dmp-info-val">{orDash(clinicLng)}</span>
+              )}
+            </div>
+          </div>
+
+          {/* Map — inside the card, below the fields */}
+          {(clinicEdit || (clinicLat && clinicLng)) && (
+            <ClinicMap
+              lat={clinicLat ? parseFloat(clinicLat) : null}
+              lng={clinicLng ? parseFloat(clinicLng) : null}
+              editing={clinicEdit}
+              onChange={(lat, lng, address, pincode) => {
+                setClinicLat(String(parseFloat(lat.toFixed(7))))
+                setClinicLng(String(parseFloat(lng.toFixed(7))))
+                if (address) setClinicAddress(address)
+                if (pincode) setClinicPincode(pincode)
+              }}
+            />
+          )}
         </div>
 
       </div>
