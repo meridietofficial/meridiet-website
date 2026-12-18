@@ -718,7 +718,7 @@ export default function GymOwnerEditGeneratedPlan() {
                                 })),
                               ].sort((a, b) => a.sortMin - b.sortMin).map(slot => {
                                 if (slot.type === 'fixed') {
-                                  const mealKey = slot.key
+                                  const mealKey = slot.key as MealKey
                                   const items  = (day as any)[mealKey] ?? []
                                   const mKcal  = items.reduce((s: number, f: any) => s + (f.kcal ?? 0), 0)
                                   const col    = MEAL_COLORS[mealKey]
