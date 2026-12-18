@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import DietitianLayout from './components/DietitianLayout'
+import GymOwnerLayout from './components/GymOwnerLayout'
 import { VideoCallProvider, useVideoCall } from './context/VideoCallContext'
 import { ConsultationCountProvider } from './context/ConsultationCountContext'
 import { trackPageView } from './utils/analytics'
@@ -41,6 +42,15 @@ const DietitianWallet         = lazy(() => import('./pages/DietitianWallet'))
 const DietitianReviews        = lazy(() => import('./pages/DietitianReviews'))
 const DietitianSettings       = lazy(() => import('./pages/DietitianSettings'))
 const DietitianClinicPatients = lazy(() => import('./pages/DietitianClinicPatients'))
+const GymOwnerDashboard        = lazy(() => import('./pages/GymOwnerDashboard'))
+const GymOwnerDietPlans        = lazy(() => import('./pages/GymOwnerDietPlans'))
+const GymOwnerCreateDietPlan   = lazy(() => import('./pages/GymOwnerCreateDietPlan'))
+const GymOwnerPlanDetail       = lazy(() => import('./pages/GymOwnerPlanDetail'))
+const GymOwnerPlanPreview      = lazy(() => import('./pages/GymOwnerPlanPreview'))
+const GymOwnerEditDietPlan          = lazy(() => import('./pages/GymOwnerEditDietPlan'))
+const GymOwnerEditGeneratedPlan     = lazy(() => import('./pages/GymOwnerEditGeneratedPlan'))
+const GymOwnerProfile          = lazy(() => import('./pages/GymOwnerProfile'))
+const GymOwnerCredits          = lazy(() => import('./pages/GymOwnerCredits'))
 const ResetPassword           = lazy(() => import('./pages/ResetPassword'))
 const Calculators             = lazy(() => import('./pages/Calculators'))
 const WomenEmpowerment        = lazy(() => import('./pages/WomenEmpowerment'))
@@ -87,8 +97,8 @@ function FormPage() {
   )
 }
 
-const NO_NAVBAR_PREFIXES = ['/dietitian-dashboard', '/dietitian-profile', '/dietitian-my-clients', '/dietitian-appointments', '/dietitian-clinic-patients', '/dietitian-diet-plans', '/dietitian-chat', '/dietitian-follow-ups', '/dietitian-reports', '/dietitian-earnings', '/dietitian-wallet', '/dietitian-reviews', '/dietitian-settings', '/reset-password']
-const NO_FOOTER_PREFIXES = ['/diet-plan', '/form', '/for-dietitians/basic-info', '/for-dietitians/qualification', '/for-dietitians/document-upload', '/for-dietitians/payment', '/dietitian/verification-submitted', '/dietitian-dashboard', '/dietitian-profile', '/dietitian-my-clients', '/dietitian-appointments', '/dietitian-clinic-patients', '/dietitian-diet-plans', '/dietitian-chat', '/dietitian-follow-ups', '/dietitian-reports', '/dietitian-earnings', '/dietitian-wallet', '/dietitian-reviews', '/dietitian-settings', '/reset-password']
+const NO_NAVBAR_PREFIXES = ['/dietitian-dashboard', '/dietitian-profile', '/dietitian-my-clients', '/dietitian-appointments', '/dietitian-clinic-patients', '/dietitian-diet-plans', '/dietitian-chat', '/dietitian-follow-ups', '/dietitian-reports', '/dietitian-earnings', '/dietitian-wallet', '/dietitian-reviews', '/dietitian-settings', '/reset-password', '/gym-owner-dashboard', '/gym-owner-diet-plans', '/gym-owner-profile', '/gym-owner-credits']
+const NO_FOOTER_PREFIXES = ['/diet-plan', '/form', '/for-dietitians/basic-info', '/for-dietitians/qualification', '/for-dietitians/document-upload', '/for-dietitians/payment', '/dietitian/verification-submitted', '/dietitian-dashboard', '/dietitian-profile', '/dietitian-my-clients', '/dietitian-appointments', '/dietitian-clinic-patients', '/dietitian-diet-plans', '/dietitian-chat', '/dietitian-follow-ups', '/dietitian-reports', '/dietitian-earnings', '/dietitian-wallet', '/dietitian-reviews', '/dietitian-settings', '/reset-password', '/gym-owner-dashboard', '/gym-owner-diet-plans', '/gym-owner-profile', '/gym-owner-credits']
 
 function ActiveVideoCall() {
   const { activeCall, clearCall } = useVideoCall()
@@ -173,6 +183,17 @@ function AppInner() {
             <Route path="/dietitian-wallet"               element={<DietitianWallet />} />
             <Route path="/dietitian-reviews"              element={<DietitianReviews />} />
             <Route path="/dietitian-settings"             element={<DietitianSettings />} />
+          </Route>
+          <Route element={<GymOwnerLayout />}>
+            <Route path="/gym-owner-dashboard"                        element={<GymOwnerDashboard />} />
+            <Route path="/gym-owner-diet-plans"                    element={<GymOwnerDietPlans />} />
+            <Route path="/gym-owner-diet-plans/new"                element={<GymOwnerCreateDietPlan />} />
+            <Route path="/gym-owner-diet-plans/:planId"            element={<GymOwnerPlanDetail />} />
+            <Route path="/gym-owner-diet-plans/:planId/preview"    element={<GymOwnerPlanPreview />} />
+            <Route path="/gym-owner-diet-plans/:planId/edit"         element={<GymOwnerEditDietPlan />} />
+            <Route path="/gym-owner-diet-plans/:planId/edit-content" element={<GymOwnerEditGeneratedPlan />} />
+            <Route path="/gym-owner-profile"                       element={<GymOwnerProfile />} />
+            <Route path="/gym-owner-credits"                       element={<GymOwnerCredits />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

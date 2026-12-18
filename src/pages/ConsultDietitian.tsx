@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { dietitianProfilePath } from '../utils/dietitianUrl'
 import { MessageCircle, Search, SlidersHorizontal, X, UserRound, MessagesSquare, ShieldCheck, Lock, Stethoscope, ClipboardList, Headset } from 'lucide-react'
 import dietitianApi, {
   type Specialization,
@@ -727,7 +728,7 @@ export default function ConsultDietitian() {
               results.map(d => {
                 const avail = availabilityLabel(d.availability)
                 return (
-                <div key={d.id} className="cd-card cd-card--clickable" onClick={() => navigate(`/dietitian/${d.id}/${d.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`)}>
+                <div key={d.id} className="cd-card cd-card--clickable" onClick={() => navigate(dietitianProfilePath(d.id, d.full_name))}>
 
                   {/* ── Header ── */}
                   <div className="cd-card-top">

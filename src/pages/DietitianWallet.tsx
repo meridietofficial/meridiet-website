@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import earningsApi, { WalletTransaction, WalletOverview, PayoutData } from '../api/earnings'
 import accountsApi, { LinkedAccount } from '../api/accounts'
 import SEO from '../components/SEO'
+import { loadRazorpay } from '../utils/loadRazorpay'
 
 type TxTab = 'all' | 'credits' | 'debits'
 type WalletFilter = 'all' | 'plan' | 'earnings'
@@ -119,6 +120,7 @@ export default function DietitianWallet() {
     setAddingMoney(true)
     setAddMoneyErr(null)
     try {
+      await loadRazorpay()
       const orderRes = await earningsApi.rechargeCreateOrder(amt)
       const { order_id, key_id, amount, currency } = orderRes.data
       const rzp = new window.Razorpay({

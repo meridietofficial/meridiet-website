@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { X, Eye, EyeOff, Mail, Lock, User, Phone, ChevronDown, Check, Stethoscope, ArrowLeft } from 'lucide-react'
+import { X, Eye, EyeOff, Mail, Lock, User, Phone, ChevronDown, Check, Stethoscope, ArrowLeft, Dumbbell } from 'lucide-react'
 import { useGoogleLogin } from '@react-oauth/google'
 import authApi from '../api/auth'
 import { ApiError } from '../api/client'
@@ -24,7 +24,7 @@ function GoogleBtn({ onSuccess, onError }: {
 }
 
 type Tab = 'login' | 'signup' | 'forgot' | 'verify' | 'success'
-export type UserType = 'user' | 'dietitian'
+export type UserType = 'user' | 'dietitian' | 'gym_owner'
 
 type Props = {
   onClose: () => void
@@ -75,6 +75,9 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
   const [signupPhone, setSignupPhone] = useState(prefillPhone)
   const [signupPassword, setSignupPassword] = useState('')
 
+  // Gym owner extra field
+  const [signupGymName, setSignupGymName] = useState('')
+
   // Registration success
   const [registeredName, setRegisteredName] = useState('')
 
@@ -115,6 +118,8 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
       onClose()
       if (res.data.user.role === 'dietitian') {
         navigate('/dietitian-dashboard')
+      } else if (res.data.user.role === 'gym_owner') {
+        navigate('/gym-owner-dashboard')
       }
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Login failed. Please try again.', 'error')
@@ -155,19 +160,30 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
       return
     }
 
+    if (userType === 'gym_owner' && !signupGymName.trim()) {
+      showToast('Gym name is required.', 'error')
+      return
+    }
+
     const signupBody: Record<string, unknown> = {
       full_name: signupName,
       ...(signupEmail ? { email: signupEmail } : {}),
       ...(signupPhone ? { phone_code: signupPhoneCode, phone_number: signupPhone } : {}),
       password: signupPassword,
-      role: 'user',
+      role: userType === 'gym_owner' ? 'gym_owner' : 'user',
+      ...(userType === 'gym_owner' ? { gym_name: signupGymName.trim() } : {}),
     }
 
     // Phone provided — verify it via OTP before registering
     if (signupPhone) {
       setLoading(true)
       try {
-        await authApi.sendOtp({ phone_code: signupPhoneCode, phone_number: signupPhone })
+        await authApi.sendOtp({
+          phone_code: signupPhoneCode,
+          phone_number: signupPhone,
+          // Pass email so the backend checks duplicate email before OTP is sent
+          ...(signupEmail ? { email: signupEmail } : {}),
+        })
         setPendingSignupData(signupBody)
         setOtpDigits(['', '', '', ''])
         setOtpTimer(60)
@@ -305,6 +321,7 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
       onAuthSuccess?.()
       onClose()
       if (res.data.user.role === 'dietitian') navigate('/dietitian-dashboard')
+      else if (res.data.user.role === 'gym_owner') navigate('/gym-owner-dashboard')
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Google login failed. Please try again.', 'error')
     } finally {
@@ -348,7 +365,7 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
           </div>
         )}
 
-        {/* ── User / Dietitian slider ── */}
+        {/* ── User / Dietitian / Gym slider ── */}
         {tab !== 'forgot' && tab !== 'verify' && !formGateMode && (
           <div className="auth-type-toggle">
             <button
@@ -364,6 +381,13 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
             >
               <Stethoscope size={14} />
               Dietitian
+            </button>
+            <button
+              className={`auth-type-btn${userType === 'gym_owner' ? ' auth-type-btn--active' : ''}`}
+              onClick={() => { setUserType('gym_owner'); setTab('login') }}
+            >
+              <Dumbbell size={14} />
+              Gym
             </button>
           </div>
         )}
@@ -418,6 +442,11 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
                 <>
                   Don't have an account?{' '}
                   <button type="button" onClick={() => setTab('signup')}>Sign up free</button>
+                </>
+              ) : userType === 'gym_owner' ? (
+                <>
+                  Not registered yet?{' '}
+                  <button type="button" onClick={() => setTab('signup')}>Register your Gym</button>
                 </>
               ) : (
                 <>
@@ -597,6 +626,126 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
           </form>
         )}
 
+        {/* ── SIGN UP — GYM OWNER ── */}
+        {tab === 'signup' && userType === 'gym_owner' && (
+          <form className="auth-form" onSubmit={handleSignup}>
+
+            <div className="auth-field">
+              <Dumbbell size={16} className="auth-field-icon" />
+              <input
+                type="text"
+                placeholder="Gym / Studio name"
+                required
+                value={signupGymName}
+                onChange={e => setSignupGymName(e.target.value)}
+              />
+            </div>
+
+            <div className="auth-field">
+              <User size={16} className="auth-field-icon" />
+              <input
+                type="text"
+                placeholder="Your full name"
+                required
+                autoComplete="name"
+                value={signupName}
+                onChange={e => setSignupName(e.target.value)}
+              />
+            </div>
+
+            <div className="auth-phone-wrap">
+              <div
+                className={`auth-phone-picker${codeOpen ? ' open' : ''}`}
+                ref={codeRef}
+                onClick={() => setCodeOpen(p => !p)}
+              >
+                <img
+                  src={`https://flagcdn.com/w20/${selectedCountry.iso}.png`}
+                  alt={selectedCountry.name}
+                  className="auth-phone-flag"
+                  width={20}
+                  height={15}
+                />
+                <span className="auth-phone-code-num">{selectedCountry.code}</span>
+                <ChevronDown size={11} className={`auth-phone-chevron${codeOpen ? ' rotated' : ''}`} />
+                {codeOpen && (
+                  <div className="auth-code-dropdown">
+                    {PHONE_CODES.map(c => (
+                      <button
+                        key={c.code}
+                        type="button"
+                        className={`auth-code-option${c.code === signupPhoneCode ? ' selected' : ''}`}
+                        onClick={e => { e.stopPropagation(); setSignupPhoneCode(c.code); setCodeOpen(false) }}
+                      >
+                        <img src={`https://flagcdn.com/w20/${c.iso}.png`} alt={c.name} width={20} height={15} />
+                        <span className="auth-code-option-name">{c.name}</span>
+                        <span className="auth-code-option-code">{c.code}</span>
+                        {c.code === signupPhoneCode && <Check size={13} className="auth-code-check" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="auth-phone-sep" />
+              <div className="auth-phone-input">
+                <Phone size={15} className="auth-phone-icon" />
+                <input
+                  type="tel"
+                  placeholder="Phone number"
+                  autoComplete="tel"
+                  value={signupPhone}
+                  onChange={e => setSignupPhone(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <Mail size={16} className="auth-field-icon" />
+              <input
+                type="email"
+                placeholder="Email address"
+                required
+                autoComplete="email"
+                value={signupEmail}
+                onChange={e => setSignupEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="auth-field">
+              <Lock size={16} className="auth-field-icon" />
+              <input
+                type={showPass ? 'text' : 'password'}
+                placeholder="Create password"
+                required
+                autoComplete="new-password"
+                value={signupPassword}
+                onChange={e => setSignupPassword(e.target.value)}
+              />
+              <button type="button" className="auth-eye" onClick={() => setShowPass(p => !p)}>
+                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            <button type="submit" className="btn-primary auth-submit" disabled={loading}>
+              {loading
+                ? (signupPhone ? 'Sending OTP…' : 'Registering…')
+                : 'Register Gym'}
+            </button>
+
+            <p className="auth-terms">
+              By signing up you agree to our{' '}
+              <a href="/terms-conditions" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+              {' '}and{' '}
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            </p>
+
+            <p className="auth-switch">
+              Already registered?{' '}
+              <button type="button" onClick={() => setTab('login')}>Login</button>
+            </p>
+          </form>
+        )}
+
         {/* ── PHONE OTP VERIFICATION (signup step) ── */}
         {tab === 'verify' && (
           <div className="auth-form">
@@ -661,7 +810,42 @@ const AuthModal = ({ onClose, initialTab = 'login', initialUserType = 'user', pr
           </div>
         )}
 
-        {tab === 'success' && (
+        {tab === 'success' && userType === 'gym_owner' && (
+          <div className="auth-form auth-success">
+            <div className="auth-success-icon-wrap">
+              <i className="fa-solid fa-dumbbell auth-success-icon" />
+            </div>
+            <h3 className="auth-success-title">Account Created!</h3>
+            <p className="auth-success-name">Hi <strong>{registeredName.split(' ')[0]}</strong>, your gym account is ready.</p>
+            <div style={{
+              background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)',
+              border: '1px solid #bbf7d0',
+              borderRadius: 12,
+              padding: '16px 20px',
+              margin: '12px 0',
+              textAlign: 'left',
+            }}>
+              <p style={{ fontWeight: 700, fontSize: 15, margin: '0 0 6px', color: '#166534' }}>
+                One-time activation: ₹999/year
+              </p>
+              <p style={{ fontSize: 13, color: '#15803d', margin: 0, lineHeight: 1.5 }}>
+                Pay once to unlock your gym dashboard. Create unlimited diet plans for your gym members. Renew annually to keep access.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-primary auth-submit"
+              onClick={() => { onClose(); navigate('/gym-owner-dashboard') }}
+            >
+              Activate My Gym Dashboard →
+            </button>
+            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 8, textAlign: 'center' }}>
+              Secure payment via Razorpay
+            </p>
+          </div>
+        )}
+
+        {tab === 'success' && userType !== 'gym_owner' && (
           <div className="auth-form auth-success">
             <div className="auth-success-icon-wrap">
               <i className="fa-solid fa-circle-check auth-success-icon" />

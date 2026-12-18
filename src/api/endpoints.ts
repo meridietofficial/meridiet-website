@@ -118,11 +118,6 @@ const ENDPOINTS = {
     list:   '/dietitian/diet-plans/manual',
     // detail/update/generate/content reuse dietitianDietPlan.single (/dietitian/diet-forms/:id)
   },
-  walletTopup: {
-    createOrder: '/wallet/topup/create-order',
-    verify:      '/wallet/topup/verify',
-    failed:      '/wallet/topup/failed',
-  },
   dietitianWalletRecharge: {
     createOrder: '/dietitian/wallet/recharge/create-order',
     verify:      '/dietitian/wallet/recharge/verify-payment',
@@ -138,6 +133,22 @@ const ENDPOINTS = {
   },
   sponsorCohort: {
     submit: '/sponsor-cohort',
+  },
+  gymOwner: {
+    profile:   '/gym-owner/profile',
+    dietPlans: '/gym-owner/diet-plans',
+    logo:      '/gym-owner/logo',
+  },
+  gymOwnerRegistrationFee: {
+    createOrder: '/gym-owner/registration-fee/create-order',
+    verify:      '/gym-owner/registration-fee/verify-payment',
+    failed:      '/gym-owner/registration-fee/failed',
+  },
+  gymOwnerCreditsRecharge: {
+    createOrder:  '/gym-owner/credits/recharge/create-order',
+    verify:       '/gym-owner/credits/recharge/verify-payment',
+    failed:       '/gym-owner/credits/recharge/failed',
+    transactions: '/gym-owner/credits/transactions',
   },
 } as const
 

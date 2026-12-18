@@ -78,8 +78,9 @@ const CaloriePill = ({ text }: { text?: string | null }) => (
 const DietitianHeader = ({ dietitian, calorie }: { dietitian?: DietitianProfile | null; calorie?: string | null }) => {
   const logoUrl = dietitian?.documents?.logo_url || null;
   const name    = dietitian?.full_name || "";
-  const degrees = (dietitian?.degrees || []).map((d) => d.degree).filter(Boolean);
-  const spec    = (dietitian?.specialization || [])[0];
+  const degrees   = (dietitian?.degrees || []).map((d) => d.degree).filter(Boolean);
+  const spec      = (dietitian?.specialization || [])[0];
+  const gymAddr   = (dietitian as any)?.gym_address as string | undefined;
 
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -96,6 +97,9 @@ const DietitianHeader = ({ dietitian, calorie }: { dietitian?: DietitianProfile 
           )}
           {spec && (
             <div style={{ fontSize: 9.5, color: C.brand, marginTop: 1 }}>{humanize(spec)}</div>
+          )}
+          {gymAddr && (
+            <div style={{ fontSize: 11, color: C.sub, marginTop: 2 }}>{gymAddr}</div>
           )}
         </div>
       </div>

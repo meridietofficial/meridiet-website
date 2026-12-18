@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { decodeId } from '../utils/dietitianUrl'
 import dietitianApi from '../api/dietitian'
 import type { DietitianCard } from '../api/dietitian'
 import appointmentApi from '../api/appointment'
@@ -124,11 +125,12 @@ export default function DietitianProfile() {
   const [reviews, setReviews] = useState<Review[]>([])
 
   useEffect(() => {
-    if (!id) { setNotFound(true); setLoading(false); return }
-    dietitianApi.getDietitianById(Number(id))
+    const numericId = id ? decodeId(id) : null
+    if (!numericId) { setNotFound(true); setLoading(false); return }
+    dietitianApi.getDietitianById(numericId)
       .then(data => { setD(data); setLoading(false) })
       .catch(() => { setNotFound(true); setLoading(false) })
-    dietitianApi.getDietitianReviews(Number(id))
+    dietitianApi.getDietitianReviews(numericId)
       .then(data => setReviews(data))
       .catch(() => {})
   }, [id])
@@ -252,8 +254,47 @@ export default function DietitianProfile() {
     return `${day} ${month}`
   }
 
+  const pageTitle = `${d.full_name} – ${d.title}`
+  const specs = d.specialization?.slice(0, 3).join(', ')
+  const pageDesc = [
+    `Book a consultation with ${d.full_name}, a verified ${d.title} on MeriDiet.`,
+    specs ? `Specializes in ${specs}.` : '',
+    d.experience ? `${d.experience} years of experience.` : '',
+    d.city ? `Based in ${[d.city, d.state].filter(Boolean).join(', ')}.` : '',
+    d.appointment_fee ? `Consultation fee: ₹${d.appointment_fee.toLocaleString('en-IN')}.` : '',
+  ].filter(Boolean).join(' ')
+
+  const nameSlug = d.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const canonicalPath = `/dietitian/${id}/${nameSlug}`
+
+  const profileJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: d.full_name,
+    jobTitle: d.title,
+    description: d.about ?? undefined,
+    image: d.avatar_url ?? undefined,
+    url: `https://meridiet.com${canonicalPath}`,
+    worksFor: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
+    address: d.city ? {
+      '@type': 'PostalAddress',
+      addressLocality: d.city,
+      addressRegion: d.state ?? undefined,
+      addressCountry: 'IN',
+    } : undefined,
+    knowsAbout: d.specialization?.length ? d.specialization : undefined,
+  }
+
   return (
     <>
+    <SEO
+      title={pageTitle}
+      description={pageDesc}
+      canonical={canonicalPath}
+      ogImage={d.avatar_url ?? undefined}
+      ogImageAlt={`${d.full_name} – Dietitian on MeriDiet`}
+      jsonLd={profileJsonLd}
+    />
     {bookingDone && (
       <div className="cm-backdrop">
         <div className="cm-dialog cm-dialog--success" role="dialog" aria-modal="true">

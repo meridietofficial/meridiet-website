@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import dietitianApi from '../api/dietitian'
 import type { DietitianCard } from '../api/dietitian'
+import { dietitianProfilePath } from '../utils/dietitianUrl'
 
 const GAP = 16
 
@@ -155,10 +156,10 @@ export default function DietitianShowcase() {
                   </div>
 
                   <div className="ds-actions">
-                    <button className="ds-view-btn" onClick={() => navigate(`/dietitian/${d.id}`)}>
+                    <button className="ds-view-btn" onClick={() => navigate(dietitianProfilePath(d.id, d.full_name))}>
                       View Profile
                     </button>
-                    <button className="ds-consult-btn" onClick={() => navigate(`/dietitian/${d.id}`)}>
+                    <button className="ds-consult-btn" onClick={() => navigate(dietitianProfilePath(d.id, d.full_name))}>
                       Consult Now
                     </button>
                   </div>

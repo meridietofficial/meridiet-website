@@ -40,6 +40,11 @@ export const EMPTY_FORM: DietPlanFormValues = {
 }
 
 const TODAY = new Date().toISOString().split('T')[0]
+const MAX_DOB = (() => {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() - 16)
+  return d.toISOString().split('T')[0]
+})()
 
 function calcAge(dob: string): string {
   if (!dob) return ''
@@ -52,7 +57,7 @@ function calcAge(dob: string): string {
   return age >= 0 && age <= 120 ? String(age) : ''
 }
 
-const GOALS_OPTIONS = [
+export const GOALS_OPTIONS = [
   { value: 'weight_loss',       label: 'Weight Loss',       emoji: '⚖️', desc: 'Lose weight & feel lighter' },
   { value: 'fat_loss',          label: 'Fat Loss',          emoji: '🏋️', desc: 'Reduce body fat & shape up' },
   { value: 'muscle_gain',       label: 'Muscle Gain',       emoji: '💪', desc: 'Build muscle & get stronger' },
@@ -67,7 +72,7 @@ const GOALS_OPTIONS = [
   { value: 'other',             label: 'Other',             emoji: '✏️', desc: 'Type a custom goal' },
 ]
 
-const ACTIVITY_OPTIONS = [
+export const ACTIVITY_OPTIONS = [
   { value: 'sedentary',         label: 'Sedentary',       emoji: '🛋️', sub: 'Little / no exercise' },
   { value: 'lightly_active',    label: 'Lightly Active',  emoji: '🚶', sub: '1–3 days/week' },
   { value: 'moderately_active', label: 'Moderate',        emoji: '🏃', sub: '3–5 days/week' },
@@ -165,6 +170,8 @@ type Props = {
   disabled?: boolean
   afterLifestyle?: React.ReactNode
   afterFoodPrefs?: React.ReactNode
+  goalsOptions?: typeof GOALS_OPTIONS
+  activityOptions?: typeof ACTIVITY_OPTIONS
 }
 
 function toggleArr(arr: string[], val: string, solo?: boolean): string[] {
@@ -179,7 +186,9 @@ const PLAN_OPTIONS = [
   { value: '2', label: '1 Month', emoji: '👑', desc: '4 weeks · Full personalised plan' },
 ]
 
-export default function DietPlanFormFields({ form, onChange, disabled, afterLifestyle, afterFoodPrefs }: Props) {
+export default function DietPlanFormFields({ form, onChange, disabled, afterLifestyle, afterFoodPrefs, goalsOptions, activityOptions }: Props) {
+  const resolvedGoals = goalsOptions ?? GOALS_OPTIONS
+  const resolvedActivity = activityOptions ?? ACTIVITY_OPTIONS
   return (
     <>
       {/* ─── Basic Information ─── */}
@@ -195,7 +204,7 @@ export default function DietPlanFormFields({ form, onChange, disabled, afterLife
             <DatePicker
               value={form.dob}
               min="1900-01-01"
-              max={TODAY}
+              max={MAX_DOB}
               onChange={val => {
                 onChange('dob', val)
                 onChange('age', calcAge(val))
@@ -223,7 +232,7 @@ export default function DietPlanFormFields({ form, onChange, disabled, afterLife
         </div>
 
         {/* Gender */}
-        <div className="cdp-field">
+        <div className="cdp-field" style={{ marginTop: 16 }}>
           <label className="cdp-label">Gender <span className="cdp-req">*</span></label>
           <div className="dpf-pill-row">
             {[
@@ -246,7 +255,7 @@ export default function DietPlanFormFields({ form, onChange, disabled, afterLife
         </div>
 
         {/* Height + Weight */}
-        <div className="cdp-row" style={{ marginTop: 14 }}>
+        <div className="cdp-row" style={{ marginTop: 16 }}>
           <div className="cdp-field">
             <div className="dpf-label-row">
               <label className="cdp-label">Height <span className="cdp-req">*</span></label>
@@ -306,7 +315,7 @@ export default function DietPlanFormFields({ form, onChange, disabled, afterLife
         </h3>
         <p className="cdp-section-sub">Select the primary goal for this client.</p>
         <div className="dpf-goals-grid">
-          {GOALS_OPTIONS.map(g => {
+          {resolvedGoals.map(g => {
             const active = form.goals.includes(g.value)
             return (
               <button
@@ -346,7 +355,7 @@ export default function DietPlanFormFields({ form, onChange, disabled, afterLife
           <label className="cdp-label">Activity Level <span className="cdp-req">*</span></label>
           <p className="cdp-section-sub" style={{ marginTop: 0, marginBottom: 6 }}>How active is the client daily?</p>
           <div className="dpf-activity-grid">
-            {ACTIVITY_OPTIONS.map(a => {
+            {resolvedActivity.map(a => {
               const active = form.activity_level === a.value
               return (
                 <button

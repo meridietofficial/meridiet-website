@@ -1,5 +1,4 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'https://api.meridiet.com/api/v1'
-console.log('[API] Base URL:', BASE_URL)
 
 export class ApiError extends Error {
   errorCode?: string

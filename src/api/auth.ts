@@ -38,7 +38,7 @@ const authApi = {
     email: string
     full_name: string
     avatar_url: string
-    user_type: 'user' | 'dietitian'
+    user_type: 'user' | 'dietitian' | 'gym_owner'
   }) => apiClient.apiPost<AuthResponse>(ENDPOINTS.auth.google, body),
 
   // Sends a password-reset link to the email if an account exists.
@@ -49,7 +49,7 @@ const authApi = {
   resetPassword: (body: { token: string; password: string; confirm_password: string }) =>
     apiClient.apiPost<MessageResponse>(ENDPOINTS.auth.resetPassword, body),
 
-  sendOtp: (body: { phone_code: string; phone_number: string }) =>
+  sendOtp: (body: { phone_code: string; phone_number: string; email?: string }) =>
     apiClient.apiPost<MessageResponse>(ENDPOINTS.auth.sendOtp, body),
 
   verifyOtp: (body: { phone_code: string; phone_number: string; otp: string }) =>

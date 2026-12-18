@@ -186,8 +186,15 @@ export default function DietitianOnboarding() {
   const [otpLoading, setOtpLoading]             = useState(false)
   const [sendOtpLoading, setSendOtpLoading]     = useState(false)
   const [otpError, setOtpError]                 = useState('')
+  const [otpTimer, setOtpTimer]                 = useState(0)
 
   const OTP_EXPIRY_MS = 10 * 60 * 1000 // 10 minutes
+
+  useEffect(() => {
+    if (otpTimer <= 0) return
+    const id = window.setInterval(() => setOtpTimer(t => t - 1), 1000)
+    return () => clearInterval(id)
+  }, [otpTimer])
 
   const isPhoneVerificationExpired = () =>
     phoneVerifiedAt !== null && Date.now() - phoneVerifiedAt > OTP_EXPIRY_MS
@@ -278,7 +285,8 @@ export default function DietitianOnboarding() {
       await dietitianRegOtpApi.sendOtp(data.phone)
       setOtpDigits(['', '', '', ''])
       setOtpError('')
-      setOtpModalOpen(true)
+      setOtpTimer(60)
+      if (!otpModalOpen) setOtpModalOpen(true)
       setTimeout(() => otpRefs[0].current?.focus(), 100)
     } catch (err) {
       setErrors(p => ({ ...p, phone: err instanceof ApiError ? err.message : 'Failed to send OTP. Please try again.' }))
@@ -886,10 +894,16 @@ export default function DietitianOnboarding() {
             </button>
 
             <p className="jd2-otp-resend">
-              Didn't receive it?{' '}
-              <button type="button" className="jd2-otp-resend-btn" onClick={sendOtp} disabled={sendOtpLoading}>
-                {sendOtpLoading ? 'Sending…' : 'Resend OTP'}
-              </button>
+              {otpTimer > 0 ? (
+                <span>Resend OTP in <strong>{otpTimer}s</strong></span>
+              ) : (
+                <>
+                  Didn't receive it?{' '}
+                  <button type="button" className="jd2-otp-resend-btn" onClick={sendOtp} disabled={sendOtpLoading}>
+                    {sendOtpLoading ? 'Sending…' : 'Resend OTP'}
+                  </button>
+                </>
+              )}
             </p>
           </div>
         </div>

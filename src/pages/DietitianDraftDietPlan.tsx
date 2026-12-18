@@ -7,6 +7,7 @@ import dietitianDietPlanApi, {
 } from '../api/dietitianDietPlan'
 import appointmentApi, { AppointmentDietForm } from '../api/appointment'
 import earningsApi from '../api/earnings'
+import { loadRazorpay } from '../utils/loadRazorpay'
 import DietPlanFormFields, { DietPlanFormValues, EMPTY_FORM } from '../components/DietPlanFormFields'
 import DietPlanDocument, { PAGE_W, PAGE_H } from '../components/DietPlanDocument'
 import ManualDietPlanDocument from '../components/ManualDietPlanDocument'
@@ -1550,6 +1551,7 @@ export default function DietitianDraftDietPlan() {
     setTopping(true)
     setTopupError(null)
     try {
+      await loadRazorpay()
       const orderRes = await earningsApi.rechargeCreateOrder(amt)
       const { order_id, key_id, amount, currency } = orderRes.data
       const rzp = new window.Razorpay({

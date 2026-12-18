@@ -9864,9 +9864,9 @@
 .auth-modal {
   background: white;
   border-radius: 24px;
-  padding: 28px 28px 24px;
+  padding: 28px 32px 24px;
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
   max-height: calc(100vh - var(--navbar-h) - 48px);
   overflow-y: auto;
   scrollbar-width: none;
@@ -10419,15 +10419,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 0;
-  font-size: 13px;
+  gap: 5px;
+  padding: 8px 4px;
+  font-size: 12.5px;
   font-weight: 600;
   border-radius: 9px;
   background: transparent;
   color: var(--text-light);
   transition: all 0.2s;
   font-family: inherit;
+  white-space: nowrap;
 }
 
 .auth-type-btn--active {
@@ -36583,4 +36584,299 @@
   .ts-name { font-size: 12px; }
   .ts-designation { font-size: 10.5px; }
   .ts-card-info { padding: 10px 10px 12px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GYM OWNER DASHBOARD  (.dd-page, .dmp-gym-*, .gop-*, .gopd-*)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ── */
+.dd-page {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.dd-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dd-page-title { font-size: 20px; font-weight: 700; color: #111; margin: 0 0 2px; }
+.dd-page-sub   { font-size: 13px; color: #6b7280; margin: 0; }
+
+.dd-cta-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #16a34a; color: #fff; font-size: 13px; font-weight: 600;
+  padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+  white-space: nowrap; transition: background 0.2s; text-decoration: none;
+}
+.dd-cta-btn:hover    { background: #15803d; }
+.dd-cta-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+.dd-back-btn {
+  background: #fff; border: 1.5px solid #d1d5db; color: #374151;
+  font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 10px;
+  cursor: pointer; white-space: nowrap; transition: border-color 0.2s;
+}
+.dd-back-btn:hover { border-color: #374151; }
+
+/* ── Stats row ── */
+.dd-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
+
+.dd-stat-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.dd-stat-label { font-size: 12px; color: #6b7280; margin: 0; font-weight: 500; }
+.dd-stat-value { font-size: 22px; font-weight: 800; color: #111; margin: 2px 0 0; line-height: 1.1; }
+
+/* dd-stat-card already exists in CSS; extend it */
+.dd-stats-row .dd-stat-card {
+  display: flex; align-items: center; gap: 14px;
+}
+
+/* ── Two-col grid ── */
+.dd-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+
+/* ── Quick action button ── */
+.dd-quick-btn {
+  display: flex; align-items: center; gap: 12px;
+  background: #f9fafb; border: 1.5px solid #f3f4f6;
+  border-radius: 10px; padding: 12px 14px; cursor: pointer;
+  text-align: left; transition: border-color 0.2s, background 0.2s;
+  font-size: 14px; color: #374151; width: 100%;
+}
+.dd-quick-btn:hover { border-color: #16a34a; background: #f0fdf4; }
+.dd-quick-btn > i:first-child { font-size: 18px; color: #16a34a; width: 24px; flex-shrink: 0; }
+
+/* ── Recent plan items ── */
+.dd-recent-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; background: #f9fafb;
+  border: 1.5px solid transparent; cursor: pointer; text-align: left; width: 100%;
+  transition: border-color 0.2s, background 0.2s;
+}
+.dd-recent-item:hover { border-color: #16a34a; background: #f0fdf4; }
+
+.dd-recent-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #fff; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* ── Gym Owner Diet Plans list ── */
+.dd-page .dmp-tabs { margin: 0; }
+
+.dmp-tab-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: #e8f5ee; color: #16a34a; font-size: 11px; font-weight: 700;
+  border-radius: 20px; margin-left: 5px;
+}
+
+.dmp-search-row { display: flex; gap: 10px; align-items: center; }
+
+.dmp-search-wrap { position: relative; flex: 1; }
+.dmp-search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #9ca3af; font-size: 13px; pointer-events: none;
+}
+.dmp-search {
+  width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid #e5e7eb;
+  border-radius: 10px; font-size: 13px; outline: none; transition: border-color 0.2s; box-sizing: border-box;
+}
+.dmp-search:focus { border-color: #16a34a; }
+
+.dmp-refresh-btn {
+  width: 40px; height: 40px; border: 1.5px solid #e5e7eb; border-radius: 10px;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #6b7280; font-size: 14px; transition: border-color 0.2s, color 0.2s; flex-shrink: 0;
+}
+.dmp-refresh-btn:hover { border-color: #16a34a; color: #16a34a; }
+
+.dmp-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 60px 20px; color: #6b7280; font-size: 14px; text-align: center;
+}
+
+.dmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+.dmp-grid .dmp-card {
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; cursor: default;
+}
+
+.dmp-card-top { display: flex; align-items: flex-start; gap: 10px; }
+
+.dmp-client-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #fff; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.dmp-client-info { flex: 1; min-width: 0; }
+.dmp-client-name {
+  font-weight: 700; font-size: 14px; color: #111; margin: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dmp-client-meta { font-size: 12px; color: #6b7280; margin: 2px 0 0; }
+
+.dmp-status-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; }
+
+.dmp-card-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.dmp-tag {
+  font-size: 11px; font-weight: 500; color: #374151;
+  background: #f3f4f6; padding: 2px 8px; border-radius: 20px; text-transform: capitalize;
+}
+.dmp-card-date { font-size: 11px; color: #9ca3af; margin: 0; }
+
+.dmp-card-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+.dmp-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px;
+  border: none; cursor: pointer; text-decoration: none; transition: opacity 0.2s;
+}
+.dmp-btn:hover { opacity: 0.85; }
+.dmp-btn--view     { background: #f0fdf4; color: #16a34a; border: 1.5px solid #bbf7d0; }
+.dmp-btn--download { background: #16a34a; color: #fff; }
+.dmp-btn--preview  { background: #eff6ff; color: #2563eb; border: 1.5px solid #bfdbfe; }
+.dmp-btn--edit     { background: #fff7ed; color: #ea580c; border: 1.5px solid #fed7aa; }
+
+/* ── Create Plan Form (.gop-*) ── */
+.gop-form { display: flex; flex-direction: column; gap: 0; max-width: 820px; }
+
+.gop-section {
+  background: #fff; border: 1.5px solid #e8f0eb;
+  border-radius: 12px; padding: 20px 22px; margin-bottom: 14px;
+}
+.gop-section-title {
+  font-size: 14px; font-weight: 700; color: #111; margin: 0 0 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.gop-section-title i { color: #16a34a; }
+
+.gop-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.gop-field { display: flex; flex-direction: column; gap: 6px; }
+
+.gop-label   { font-size: 12px; font-weight: 600; color: #374151; }
+.gop-required { color: #ef4444; }
+
+.gop-input {
+  padding: 9px 12px; border: 1.5px solid #e5e7eb; border-radius: 8px;
+  font-size: 13px; outline: none; background: #fff; transition: border-color 0.2s;
+  width: 100%; box-sizing: border-box;
+}
+.gop-input:focus { border-color: #16a34a; }
+.gop-textarea { resize: vertical; min-height: 80px; }
+
+.gop-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.gop-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 20px;
+  border: 1.5px solid #e5e7eb; background: #fff; color: #374151;
+  cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.gop-chip:hover     { border-color: #16a34a; color: #16a34a; }
+.gop-chip--active   { border-color: #16a34a; background: #f0fdf4; color: #16a34a; font-weight: 600; }
+
+.gop-radio-btn {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px;
+  background: #fff; cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s;
+}
+.gop-radio-btn:hover      { border-color: #16a34a; }
+.gop-radio-btn--active    { border-color: #16a34a; background: #f0fdf4; }
+
+.gop-plan-card {
+  flex: 1; min-width: 200px; padding: 14px 16px;
+  border: 2px solid #e5e7eb; border-radius: 12px; background: #fff;
+  cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s;
+}
+.gop-plan-card:hover    { border-color: #16a34a; }
+.gop-plan-card--active  { border-color: #16a34a; background: #f0fdf4; }
+
+.gop-credits-info {
+  display: flex; align-items: center; gap: 10px;
+  background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 10px 14px; font-size: 13px; color: #374151; margin-top: 12px; flex-wrap: wrap;
+}
+
+.gop-submit-row { display: flex; gap: 12px; justify-content: flex-end; padding-top: 4px; }
+
+.gop-cancel-btn {
+  background: #fff; border: 1.5px solid #d1d5db; color: #374151;
+  font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 10px;
+  cursor: pointer; transition: border-color 0.2s;
+}
+.gop-cancel-btn:hover { border-color: #374151; }
+
+/* ── Plan Detail (.gopd-*) ── */
+.gopd-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; border-radius: 12px; font-size: 14px; flex-wrap: wrap;
+}
+.gopd-banner--generating { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.gopd-banner--success    { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.gopd-banner--failed     { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+.gopd-download-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; color: #15803d; border: 2px solid #16a34a;
+  font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 8px;
+  text-decoration: none; flex-shrink: 0; transition: background 0.2s; margin-left: auto;
+}
+.gopd-download-btn:hover { background: #f0fdf4; }
+
+.gopd-download-btn-full {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #16a34a; color: #fff; font-size: 14px; font-weight: 700;
+  padding: 12px; border-radius: 10px; text-decoration: none; margin-top: 16px; transition: background 0.2s;
+}
+.gopd-download-btn-full:hover { background: #15803d; }
+
+.gopd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+.gopd-detail-list { display: flex; flex-direction: column; gap: 0; margin-top: 12px; }
+
+.gopd-detail-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; padding: 9px 0; border-bottom: 1px solid #f3f4f6;
+}
+.gopd-detail-row:last-child { border-bottom: none; }
+
+.gopd-detail-label {
+  font-size: 12px; color: #6b7280; font-weight: 500; flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px; padding-top: 1px;
+}
+.gopd-detail-value { font-size: 13px; font-weight: 600; color: #111; text-align: right; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .dd-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .dd-two-col   { grid-template-columns: 1fr; }
+  .gop-grid-2   { grid-template-columns: 1fr; }
+  .gopd-grid    { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .dd-page        { padding: 14px 16px; }
+  .dd-stats-row   { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .dmp-grid       { grid-template-columns: 1fr; }
+  .gop-submit-row { flex-direction: column-reverse; }
+  .gop-submit-row .dd-cta-btn,
+  .gop-submit-row .gop-cancel-btn { width: 100%; justify-content: center; }
+  .gopd-download-btn { margin-left: 0; width: 100%; justify-content: center; }
 }
