@@ -254,27 +254,36 @@ export default function DietitianProfile() {
     return `${day} ${month}`
   }
 
-  const pageTitle = `${d.full_name} – ${d.title}`
-  const specs = d.specialization?.slice(0, 3).join(', ')
+  const specs     = d.specialization?.slice(0, 3).join(', ')
+  const location  = [d.city, d.state].filter(Boolean).join(', ')
+  const consultFee = (d.appointment_fee != null && d.appointment_fee > 0) ? d.appointment_fee : fee
+
+  const pageTitle = [
+    d.full_name,
+    d.title,
+    d.city ? `in ${d.city}` : '',
+  ].filter(Boolean).join(' – ')
+
   const pageDesc = [
     `Book a consultation with ${d.full_name}, a verified ${d.title} on MeriDiet.`,
     specs ? `Specializes in ${specs}.` : '',
     d.experience ? `${d.experience} years of experience.` : '',
-    d.city ? `Based in ${[d.city, d.state].filter(Boolean).join(', ')}.` : '',
-    d.appointment_fee ? `Consultation fee: ₹${d.appointment_fee.toLocaleString('en-IN')}.` : '',
-  ].filter(Boolean).join(' ')
+    location ? `Based in ${location}.` : '',
+    consultFee ? `Consultation fee ₹${consultFee.toLocaleString('en-IN')}.` : '',
+  ].filter(Boolean).join(' ').slice(0, 160)
 
-  const nameSlug = d.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const nameSlug     = d.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   const canonicalPath = `/dietitian/${id}/${nameSlug}`
+  const profileUrl   = `https://meridiet.com${canonicalPath}`
 
   const profileJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
+    '@type': ['Person', 'Physician'],
     name: d.full_name,
     jobTitle: d.title,
     description: d.about ?? undefined,
     image: d.avatar_url ?? undefined,
-    url: `https://meridiet.com${canonicalPath}`,
+    url: profileUrl,
     worksFor: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
     address: d.city ? {
       '@type': 'PostalAddress',
@@ -283,6 +292,35 @@ export default function DietitianProfile() {
       addressCountry: 'IN',
     } : undefined,
     knowsAbout: d.specialization?.length ? d.specialization : undefined,
+    ...(d.rating > 0 && d.reviews > 0 ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: d.rating.toFixed(1),
+        reviewCount: d.reviews,
+        bestRating: '5',
+        worstRating: '1',
+      },
+    } : {}),
+    ...(consultFee ? {
+      offers: {
+        '@type': 'Offer',
+        name: 'Online Dietitian Consultation',
+        priceCurrency: 'INR',
+        price: String(consultFee),
+        availability: 'https://schema.org/InStock',
+        url: profileUrl,
+      },
+    } : {}),
+  }
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://meridiet.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Consult a Dietitian', item: 'https://meridiet.com/consult-dietitian' },
+      { '@type': 'ListItem', position: 3, name: d.full_name, item: profileUrl },
+    ],
   }
 
   return (
@@ -292,8 +330,8 @@ export default function DietitianProfile() {
       description={pageDesc}
       canonical={canonicalPath}
       ogImage={d.avatar_url ?? undefined}
-      ogImageAlt={`${d.full_name} – Dietitian on MeriDiet`}
-      jsonLd={profileJsonLd}
+      ogImageAlt={`${d.full_name} – ${d.title} on MeriDiet`}
+      jsonLd={[profileJsonLd, breadcrumbJsonLd]}
     />
     {bookingDone && (
       <div className="cm-backdrop">

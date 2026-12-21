@@ -124,13 +124,10 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
 
           <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
             <li><NavLink to="/consult-dietitian" onClick={() => setMenuOpen(false)}>Consult Dietitian</NavLink></li>
+            <li><NavLink to="/nutritionist-course" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'active' : ''}>Courses</NavLink></li>
             <li><NavLink to="/for-dietitians" onClick={() => setMenuOpen(false)}>For Dietitians</NavLink></li>
-            <li><NavLink to="/nutritionist-course" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'active' : ''}>
-              Courses {/* <span className="navbar-new-badge">New</span> */}
-            </NavLink></li>
-            <li><NavLink to="/women-empowerment" onClick={() => setMenuOpen(false)}>Women Empowerment</NavLink></li>
+            <li><NavLink to="/franchise" onClick={() => setMenuOpen(false)}>Franchise</NavLink></li>
             <li><NavLink to="/about" onClick={() => setMenuOpen(false)}>About Us</NavLink></li>
-            <li><NavLink to="/press" onClick={() => setMenuOpen(false)}>Press</NavLink></li>
             <li className="navbar-mobile-actions">
               <button className="btn-primary navbar-cta" onClick={() => { setMenuOpen(false); onOpenForm() }}>
                 Get My Diet Plan

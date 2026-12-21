@@ -4,6 +4,34 @@ import SEO from '../components/SEO'
 import apiClient from '../api/client'
 import ENDPOINTS from '../api/endpoints'
 
+const SPONSOR_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOccupationalProgram',
+  name: "MeriDiet Women's Nutrition & Empowerment Cohort",
+  url: 'https://meridiet.com/sponsor-cohort',
+  description: 'A cohort-based program training women in nutrition, digital skills, and entrepreneurship. Sponsors fund seats for underprivileged women across India.',
+  provider: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
+  offers: [
+    { '@type': 'Offer', name: '10-Seat Cohort', price: '149900', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+    { '@type': 'Offer', name: '25-Seat Cohort', price: '374750', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+    { '@type': 'Offer', name: '50-Seat Cohort', price: '749500', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+  ],
+  programPrerequisites: 'Open to any organisation or individual wishing to sponsor women\'s education',
+  occupationalCategory: 'Nutrition & Wellness',
+  timeToComplete: 'P3M',
+  inLanguage: ['en-IN', 'hi'],
+}
+
+const SPONSOR_BREADCRUMB = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://meridiet.com/' },
+    { '@type': 'ListItem', position: 2, name: "Women's Empowerment", item: 'https://meridiet.com/women-empowerment' },
+    { '@type': 'ListItem', position: 3, name: 'Sponsor a Cohort', item: 'https://meridiet.com/sponsor-cohort' },
+  ],
+}
+
 const WHY_SPONSOR = [
   { icon: 'fa-graduation-cap', title: 'Transform Lives', desc: 'Give women access to education and practical skills for a better life.' },
   { icon: 'fa-briefcase', title: 'Build Livelihoods', desc: 'Help women explore work-from-home opportunities with low investment.' },
@@ -77,9 +105,10 @@ const SponsorCohort = () => {
   return (
     <main className="sc-page">
       <SEO
-        title="Sponsor a Women's Cohort – CSR & NGO Partnership for Nutrition"
-        description="Sponsor a cohort of women and help them learn nutrition, digital skills and entrepreneurship. Partner with MeriDiet to create generational impact."
+        title="Sponsor a Women's Cohort — CSR & NGO Nutrition Partnership | MeriDiet"
+        description="Sponsor a cohort of women and help them learn nutrition, digital skills and entrepreneurship. Partner with MeriDiet for CSR impact across India."
         canonical="/sponsor-cohort"
+        jsonLd={[SPONSOR_SCHEMA, SPONSOR_BREADCRUMB]}
       />
 
       {/* ── Hero ── */}

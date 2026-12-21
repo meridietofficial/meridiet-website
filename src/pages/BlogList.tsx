@@ -28,8 +28,8 @@ export default function BlogList() {
   return (
     <main className="blog-list-page">
       <SEO
-        title="Nutrition Blog – Diet Tips & Wellness Guides"
-        description="Read expert articles on personalized nutrition, weight loss, Indian diet planning and healthy eating from the MeriDiet team."
+        title="Nutrition Blog – Indian Diet Tips, Weight Loss & Wellness Guides | MeriDiet"
+        description="Read expert articles on personalized nutrition, weight loss, Indian diet planning, PCOS, diabetes, and healthy eating from MeriDiet's certified dietitians."
         canonical="/blog"
         jsonLd={[BLOG_SCHEMA, BREADCRUMB_SCHEMA]}
       />

@@ -1,5 +1,6 @@
 import { FlaskConical, Leaf, IndianRupee, HeartHandshake } from 'lucide-react'
 import SEO from './SEO'
+import TeamSection from './TeamSection'
 
 const values = [
   {
@@ -50,6 +51,7 @@ const founder = {
 
 const AboutUs = () => {
   return (
+    <>
     <section className="about-section" id="about">
       <SEO
         title="About Us – India's AI Diet Plan & Nutrition Platform"
@@ -149,6 +151,9 @@ const AboutUs = () => {
 
       </div>
     </section>
+
+    <TeamSection />
+    </>
   )
 }
 

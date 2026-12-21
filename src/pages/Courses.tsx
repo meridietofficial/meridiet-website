@@ -58,6 +58,42 @@ function CourseCard({ course }: { course: CourseItem }) {
   )
 }
 
+const COURSES_PAGE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Nutrition Courses — MeriDiet',
+  url: 'https://meridiet.com/courses',
+  description: 'Professional nutrition and dietetics courses with live classes, practical training, and career support. Open to 10th/12th pass candidates across India.',
+  inLanguage: 'en-IN',
+  publisher: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        item: {
+          '@type': 'Course',
+          name: 'MeriDiet Certified Nutritionist Course',
+          url: 'https://meridiet.com/nutritionist-course',
+          description: 'Become a certified nutritionist in 3 months with live + recorded classes, practical training and a professional certificate.',
+          provider: { '@type': 'Organization', name: 'MeriDiet' },
+          offers: { '@type': 'Offer', price: '14999', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+        },
+      },
+    ],
+  },
+}
+
+const COURSES_BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://meridiet.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Courses', item: 'https://meridiet.com/courses' },
+  ],
+}
+
 export default function Courses() {
   const [courses, setCourses] = useState<CourseItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -76,9 +112,10 @@ export default function Courses() {
   return (
     <>
       <SEO
-        title="Nutrition Courses — MeriDiet"
-        description="Explore certified nutrition and dietetics courses by MeriDiet. Build a career in nutrition with live + recorded classes, practical training, and professional certification."
+        title="Nutrition & Dietitian Courses Online India — MeriDiet"
+        description="Explore certified nutrition and dietetics courses by MeriDiet. Build a career in nutrition with live + recorded classes, practical training, and professional certification. Open across India."
         canonical="/courses"
+        jsonLd={[COURSES_PAGE_SCHEMA, COURSES_BREADCRUMB_SCHEMA]}
       />
 
       <main className="clist-page">

@@ -187,12 +187,46 @@ export default function Career() {
     return (new Date(deadline).getTime() - Date.now()) < 7 * 24 * 60 * 60 * 1000
   }
 
+  const jobPostingSchemas = jobs.map((j) => ({
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: j.title,
+    description: j.description,
+    datePosted: j.created_at.slice(0, 10),
+    employmentType: j.job_type === 'full_time' ? 'FULL_TIME'
+      : j.job_type === 'part_time' ? 'PART_TIME'
+      : j.job_type === 'contract' ? 'CONTRACTOR'
+      : 'INTERN',
+    hiringOrganization: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: j.location,
+        addressCountry: 'IN',
+      },
+    },
+    industry: 'Health and Nutrition',
+    occupationalCategory: j.department,
+    url: 'https://meridiet.com/careers',
+  }))
+
+  const careerBreadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://meridiet.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Careers', item: 'https://meridiet.com/careers' },
+    ],
+  }
+
   return (
     <div className="career-page">
       <SEO
-        title="Careers – Join India's Leading AI Nutrition Platform"
-        description="Join the MeriDiet team and help transform nutrition for millions of Indians. Explore open roles across nutrition, tech, design, and more."
+        title="Careers – Join India's Leading AI Nutrition Platform | MeriDiet"
+        description="Join the MeriDiet team and help transform nutrition for millions of Indians. Explore open roles across nutrition, technology, design, and more. Remote-first, India."
         canonical="/careers"
+        jsonLd={[careerBreadcrumb, ...jobPostingSchemas]}
       />
 
       {/* ── Hero ─────────────────────────────────────────────── */}

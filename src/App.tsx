@@ -64,6 +64,8 @@ const BlogPost                = lazy(() => import('./pages/BlogPost'))
 const Career                  = lazy(() => import('./pages/Career'))
 const ConditionPage           = lazy(() => import('./pages/ConditionPage'))
 const NotFoundPage            = lazy(() => import('./pages/NotFoundPage'))
+const Franchise               = lazy(() => import('./pages/Franchise'))
+const FranchiseApply          = lazy(() => import('./pages/FranchiseApply'))
 
 function PageLoader() {
   return (
@@ -142,6 +144,8 @@ function AppInner() {
           <Route path="/pcos"               element={<ConditionPage slug="pcos" />} />
           <Route path="/diabetes"           element={<ConditionPage slug="diabetes" />} />
           <Route path="/thyroid"            element={<ConditionPage slug="thyroid" />} />
+          <Route path="/franchise"              element={<Franchise />} />
+          <Route path="/franchise/apply"      element={<FranchiseApply />} />
           <Route path="/careers"              element={<Career />} />
           <Route path="/calculators"              element={<Calculators />} />
           <Route path="/women-empowerment"        element={<WomenEmpowerment />} />

@@ -43,6 +43,7 @@ const Footer = () => {
             <Link to="/press">Press & Media</Link>
             <Link to="/careers">Careers</Link>
             <Link to="/women-empowerment">Women Empowerment</Link>
+            <Link to="/franchise">Franchise</Link>
           </div>
 
           <div className="footer-col">

@@ -6,18 +6,20 @@ import ENDPOINTS from '../api/endpoints'
 
 const PROGRAM_SCHEMA = {
   '@context': 'https://schema.org',
-  '@type': 'Course',
+  '@type': 'EducationalOccupationalProgram',
   name: 'MeriDiet Women Empowerment Nutrition Program',
   description: 'A structured nutrition and wellness training program for women to learn skills they can use from home, build livelihood opportunities, and become financially independent.',
   url: 'https://meridiet.com/women-empowerment',
   provider: { '@type': 'Organization', name: 'MeriDiet', url: 'https://meridiet.com' },
-  hasCourseInstance: {
-    '@type': 'CourseInstance',
-    courseMode: 'online',
-    inLanguage: 'hi',
-  },
-  teaches: ['Nutrition Fundamentals', 'Indian Meal Plans', 'Client Communication', 'Digital & AI Skills', 'Livelihood & Entrepreneurship'],
+  programType: 'CertificateProgram',
+  timeToComplete: 'P3M',
   educationalCredentialAwarded: 'MeriDiet Nutrition Program Certificate',
+  occupationalCategory: 'Nutrition & Wellness',
+  programPrerequisites: 'No formal qualification required. Open to all women in India.',
+  inLanguage: ['en-IN', 'hi'],
+  applicationStartDate: '2025-01-01',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', description: 'Fully sponsored by NGO / CSR partners', availability: 'https://schema.org/InStock' },
+  teaches: ['Nutrition Fundamentals', 'Indian Meal Plans', 'Client Communication', 'Digital & AI Skills', 'Livelihood & Entrepreneurship'],
 }
 
 const BREADCRUMB_SCHEMA = {
@@ -129,8 +131,8 @@ const WomenEmpowerment = () => {
   return (
     <main className="we-page">
       <SEO
-        title="Women's Empowerment – Nutrition Skills from Home"
-        description="MeriDiet Women Empowerment Program — Learn Nutrition, Build Digital Skills, Create New Livelihood Opportunities from home."
+        title="Women's Empowerment Program – Nutrition Skills & Livelihood from Home | MeriDiet"
+        description="MeriDiet Women's Empowerment Program — learn nutrition, build digital skills, and create livelihood opportunities from home. Sponsored by NGOs and CSR partners across India."
         canonical="/women-empowerment"
         jsonLd={[PROGRAM_SCHEMA, BREADCRUMB_SCHEMA]}
       />

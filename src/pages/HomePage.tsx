@@ -15,6 +15,7 @@ import HomeFAQ from '../components/HomeFAQ'
 import TransformationGallery from '../components/TransformationGallery'
 import Testimonials from '../components/Testimonials'
 import MediaPress from '../components/MediaPress'
+import WomenEmpowermentStrip from '../components/WomenEmpowermentStrip'
 import TeamSection from '../components/TeamSection'
 import CTA from '../components/CTA'
 import SEO from '../components/SEO'
@@ -191,6 +192,7 @@ const HomePage = ({ onOpenForm }: { onOpenForm: () => void }) => (
     <TransformationGallery />
     <Testimonials />
     <MediaPress />
+    <WomenEmpowermentStrip />
     <TeamSection />
     <CTA onOpenForm={onOpenForm} />
   </main>
