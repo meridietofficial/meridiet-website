@@ -25,6 +25,7 @@ By using our platform, you agree to the terms outlined in this Privacy Policy.`,
           'Camera – accessed during video consultations with dietitians. Video is transmitted in real-time through Agora RTC and is not recorded or stored by MeriDiet.',
           'Microphone – accessed during video consultations. Audio is transmitted in real-time through Agora RTC and is not recorded or stored by MeriDiet.',
           'Photo Library / Gallery – accessed only when you choose to upload a profile picture. We do not access photos without your explicit action.',
+          'Push Notifications – with your permission, we collect a unique device push token (Expo Push Token) which is stored securely on our servers solely to deliver appointment, diet plan, and payment notifications to your device. You can revoke notification permission at any time through your device settings.',
         ],
       },
       {

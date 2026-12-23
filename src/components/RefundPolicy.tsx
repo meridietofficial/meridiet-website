@@ -83,7 +83,7 @@ const RefundPolicy = () => {
       <div className="privacy-hero">
         <div className="container">
           <h1 className="privacy-hero-title">Refund &amp; Cancellation Policy</h1>
-          <p className="privacy-hero-sub">MeriDiet Technologies Pvt. Ltd. &nbsp;·&nbsp; Effective Date: To be announced</p>
+          <p className="privacy-hero-sub">MeriDiet Technologies Pvt. Ltd. &nbsp;·&nbsp; Effective Date: December 21, 2026</p>
         </div>
       </div>
 

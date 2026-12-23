@@ -18,6 +18,7 @@ const UserProfile   = lazy(() => import('./components/UserProfile'))
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
 const TermsConditions = lazy(() => import('./components/TermsConditions'))
 const RefundPolicy  = lazy(() => import('./components/RefundPolicy'))
+const DeleteAccount = lazy(() => import('./components/DeleteAccount'))
 const ContactUs       = lazy(() => import('./components/ContactUs'))
 const ForDietitians     = lazy(() => import('./pages/ForDietitians'))
 const DietitianOnboarding = lazy(() => import('./pages/DietitianOnboarding'))
@@ -136,6 +137,7 @@ function AppInner() {
           <Route path="/privacy-policy"       element={<main><PrivacyPolicy /></main>} />
           <Route path="/terms-conditions"     element={<main><TermsConditions /></main>} />
           <Route path="/refund-policy"        element={<main><RefundPolicy /></main>} />
+          <Route path="/delete-account"       element={<main><DeleteAccount /></main>} />
           <Route path="/contact"              element={<main><ContactUs /></main>} />
           <Route path="/press"                element={<Blog />} />
           <Route path="/blog"               element={<BlogList />} />
