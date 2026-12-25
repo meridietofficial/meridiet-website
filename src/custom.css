@@ -12612,6 +12612,128 @@
 .usub-insufficient-sub a { color: #1E8E3E; font-weight: 600; text-decoration: none; }
 .usub-insufficient-sub a:hover { text-decoration: underline; }
 
+/* ── NutritionistCourse — All Courses list section ── */
+.cp-all-courses { padding: 72px 0; background: #f8faf8; }
+
+.cp-clist { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+
+.cp-clist-row {
+  display: flex; align-items: stretch;
+  background: #fff; border-radius: 16px; overflow: hidden;
+  border: 1px solid #e8ede9; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: box-shadow .2s, transform .2s;
+  cursor: pointer;
+}
+.cp-clist-row:hover { box-shadow: 0 6px 24px rgba(30,142,62,0.12); transform: translateY(-2px); }
+
+.cp-clist-thumb {
+  position: relative; flex-shrink: 0;
+  width: 220px; min-height: 140px;
+  background: #f0fdf4;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.cp-clist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-clist-thumb--no-video { color: #1E8E3E; }
+.cp-clist-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(30,142,62,0.88); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+  opacity: 0; transition: opacity .2s;
+}
+.cp-clist-row:hover .cp-clist-play { opacity: 1; }
+
+.cp-clist-body { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; }
+.cp-clist-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cp-clist-badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  border-radius: 20px; padding: 3px 10px; border: 1px solid;
+}
+.cp-clist-badge--long  { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.cp-clist-badge--short { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.cp-clist-badge--info  { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.cp-clist-badge--lang  { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+
+.cp-clist-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0 0 6px; line-height: 1.4; }
+.cp-clist-desc  { font-size: 13px; color: #6b7280; line-height: 1.6; margin: 0 0 10px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.cp-clist-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp-clist-meta span { font-size: 12px; color: #6b7280; display: flex; align-items: center; gap: 5px; }
+.cp-clist-meta i { color: #1E8E3E; font-size: 11px; }
+
+.cp-clist-right {
+  flex-shrink: 0; padding: 18px 20px;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  gap: 10px; border-left: 1px solid #f3f4f6; min-width: 150px;
+}
+.cp-clist-price { display: flex; flex-direction: column; align-items: flex-end; }
+.cp-clist-price-old { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
+.cp-clist-price-now { font-size: 22px; font-weight: 900; color: #1E8E3E; }
+.cp-clist-cta {
+  font-size: 12px; font-weight: 700; color: #1E8E3E;
+  background: #f0fdf4; border-radius: 20px; padding: 7px 16px;
+  white-space: nowrap; transition: background .15s;
+}
+.cp-clist-row:hover .cp-clist-cta { background: #dcfce7; }
+
+@media (max-width: 680px) {
+  .cp-clist-row { flex-direction: column; }
+  .cp-clist-thumb { width: 100%; min-height: 180px; }
+  .cp-clist-right { flex-direction: row; border-left: none; border-top: 1px solid #f3f4f6; align-items: center; justify-content: space-between; min-width: unset; }
+}
+
+/* ── My Courses (UserProfile) ── */
+.ucourse-list { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+
+.ucourse-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: box-shadow .15s;
+}
+.ucourse-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+
+.ucourse-card-top { display: flex; flex-direction: column; gap: 6px; }
+.ucourse-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.ucourse-type-badge {
+  font-size: 11px; font-weight: 600; padding: 2px 10px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: .4px;
+  background: #e0f2fe; color: #0369a1;
+}
+.ucourse-status-badge {
+  font-size: 11px; font-weight: 600; padding: 2px 10px;
+  border-radius: 20px;
+}
+.ucourse-status-badge--paid   { background: #dcfce7; color: #15803d; }
+.ucourse-status-badge--emi    { background: #fef9c3; color: #854d0e; }
+
+.ucourse-name { font-size: 16px; font-weight: 700; color: #111827; margin: 0; }
+.ucourse-duration { font-size: 13px; color: #6b7280; margin: 0; }
+
+.ucourse-card-footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding-top: 10px; border-top: 1px solid #f3f4f6;
+}
+.ucourse-fee-info { display: flex; flex-direction: column; gap: 2px; }
+.ucourse-fee-label { font-size: 11px; color: #9ca3af; text-transform: uppercase; letter-spacing: .4px; }
+.ucourse-fee-val   { font-size: 15px; font-weight: 700; color: #111827; }
+.ucourse-emi-note  { font-size: 12px; font-weight: 500; color: #d97706; }
+.ucourse-enroll-date { font-size: 12px; color: #9ca3af; }
+
+.ucourse-view-btn {
+  display: inline-block; align-self: flex-start;
+  font-size: 13px; font-weight: 600; color: #1E8E3E;
+  text-decoration: none; padding: 6px 0;
+}
+.ucourse-view-btn:hover { text-decoration: underline; }
+
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .profile-layout {

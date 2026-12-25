@@ -5,6 +5,7 @@ import ENDPOINTS from './endpoints'
 export type SendOtpBody       = { phone: string }
 export type EnquiryBody       = { name: string; email: string; phone: string; otp: string; course_id?: number; qualification?: string; message?: string }
 export type EnrollBody        = { name: string; email: string; phone: string; otp: string; course_id?: number; payment_plan?: 'full' | 'emi' }
+export type EnrollAuthBody    = { course_id?: number; payment_plan?: 'full' | 'emi' }
 export type CreateOrderBody   = { enrollment_id: number; coupon_code?: string }
 export type VerifyPaymentBody = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }
 export type FailedPaymentBody = { razorpay_order_id: string }
@@ -81,6 +82,22 @@ export type VerifyData = {
   emi_total_installments?: number
 }
 
+export type MyEnrollment = {
+  id: number
+  course_id: number | null
+  course_title: string | null
+  course_type: 'short' | 'long' | null
+  course_duration: string | null
+  course_slug: string | null
+  payment_plan: 'full' | 'emi'
+  emi_installments_paid: number
+  amount_paid: number | null
+  course_fee: number
+  payment_status: 'paid' | 'emi_partial'
+  razorpay_payment_id: string | null
+  created_at: string
+}
+
 // ── API ─────────────────────────────────────────────────────────
 const courseApi = {
   listCourses: () =>
@@ -98,6 +115,9 @@ const courseApi = {
   registerEnrollment: (body: EnrollBody) =>
     apiClient.apiPost<Ok<EnrollData>>(ENDPOINTS.course.enroll, body),
 
+  registerEnrollmentAuth: (body: EnrollAuthBody) =>
+    apiClient.apiPost<Ok<EnrollData>>(ENDPOINTS.course.enrollAuth, body),
+
   createOrder: (body: CreateOrderBody) =>
     apiClient.apiPost<Ok<CourseOrderData>>(ENDPOINTS.course.createOrder, body),
 
@@ -109,6 +129,9 @@ const courseApi = {
 
   failedPayment: (body: FailedPaymentBody) =>
     apiClient.apiPost<Ok<null>>(ENDPOINTS.course.failedPayment, body),
+
+  getMyEnrollments: () =>
+    apiClient.apiGet<Ok<MyEnrollment[]>>(ENDPOINTS.course.myEnrollments),
 }
 
 export default courseApi

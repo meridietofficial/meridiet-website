@@ -2,57 +2,47 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/SEO'
 import courseApi, { type CourseItem } from '../api/course'
+import { youtubeThumbnail } from '../utils/youtube'
 
 const fmtRupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 
-function CourseCard({ course }: { course: CourseItem }) {
-  const href = course.slug === 'certified-nutritionist'
-    ? '/nutritionist-course'
-    : `/courses/${course.slug}`
+function CourseRow({ course }: { course: CourseItem }) {
+  const href  = course.slug === 'certified-nutritionist' ? '/nutritionist-course' : `/courses/${course.slug}`
+  const thumb = youtubeThumbnail(course.intro_video_id, 'mq')
 
   return (
-    <Link to={href} style={{ textDecoration: 'none' }}>
-      <div className="clist-card">
-        {course.intro_video_id && (
-          <div className="clist-thumb">
-            <img
-              src={`https://i.ytimg.com/vi/${course.intro_video_id}/mqdefault.jpg`}
-              alt={course.title}
-              loading="lazy"
-            />
-            <div className="clist-play-btn">
-              <i className="fa-solid fa-play" />
-            </div>
-          </div>
-        )}
-        <div className="clist-body">
-          <div className="clist-tags">
-            <span className={`clist-badge clist-badge-${course.type}`}>
-              {course.type === 'long' ? 'Long Course' : 'Short Course'}
-            </span>
-            {course.duration && <span className="clist-badge clist-badge-info">{course.duration}</span>}
-          </div>
-          <h3 className="clist-title">{course.title}</h3>
-          {course.description && (
-            <p className="clist-desc">{course.description}</p>
-          )}
-          <div className="clist-meta">
-            {course.language   && <span><i className="fa-solid fa-language" /> {course.language}</span>}
-            {course.eligibility && <span><i className="fa-solid fa-graduation-cap" /> {course.eligibility}</span>}
-            {course.emi_enabled ? <span><i className="fa-solid fa-credit-card" /> EMI available</span> : null}
-          </div>
-          <div className="clist-footer">
-            <div className="clist-price">
-              {course.original_fee && (
-                <span className="clist-price-original">{fmtRupees(course.original_fee)}</span>
-              )}
-              <span className="clist-price-current">{fmtRupees(course.fee)}</span>
-            </div>
-            <span className="clist-enroll-btn">
-              View Course <i className="fa-solid fa-arrow-right" />
-            </span>
-          </div>
+    <Link to={href} className="clist-row" style={{ textDecoration: 'none' }}>
+      {thumb ? (
+        <div className="clist-row-thumb">
+          <img src={thumb} alt={course.title} loading="lazy" />
+          <div className="clist-row-play"><i className="fa-solid fa-play" /></div>
         </div>
+      ) : (
+        <div className="clist-row-thumb clist-row-thumb--empty">
+          <i className="fa-solid fa-book-open" />
+        </div>
+      )}
+      <div className="clist-row-body">
+        <div className="clist-tags">
+          <span className={`clist-badge clist-badge-${course.type}`}>
+            {course.type === 'long' ? 'Long Course' : 'Short Course'}
+          </span>
+          {course.duration && <span className="clist-badge clist-badge-info">{course.duration}</span>}
+          {course.language  && <span className="clist-badge clist-badge-lang">{course.language}</span>}
+        </div>
+        <h3 className="clist-title">{course.title}</h3>
+        {course.description && <p className="clist-desc">{course.description}</p>}
+        <div className="clist-meta">
+          {course.eligibility && <span><i className="fa-solid fa-graduation-cap" /> {course.eligibility}</span>}
+          {course.emi_enabled ? <span><i className="fa-solid fa-credit-card" /> EMI available</span> : null}
+        </div>
+      </div>
+      <div className="clist-row-right">
+        <div className="clist-price">
+          {course.original_fee && <span className="clist-price-original">{fmtRupees(course.original_fee)}</span>}
+          <span className="clist-price-current">{fmtRupees(course.fee)}</span>
+        </div>
+        <span className="clist-enroll-btn">Enroll Now <i className="fa-solid fa-arrow-right" /></span>
       </div>
     </Link>
   )
@@ -158,8 +148,8 @@ export default function Courses() {
                   <span className="clist-group-dot clist-dot-long" />
                   Long Courses
                 </div>
-                <div className="clist-grid">
-                  {longCourses.map((c) => <CourseCard key={c.id} course={c} />)}
+                <div className="clist-list">
+                  {longCourses.map((c) => <CourseRow key={c.id} course={c} />)}
                 </div>
               </>
             )}
@@ -170,8 +160,8 @@ export default function Courses() {
                   <span className="clist-group-dot clist-dot-short" />
                   Short Courses
                 </div>
-                <div className="clist-grid">
-                  {shortCourses.map((c) => <CourseCard key={c.id} course={c} />)}
+                <div className="clist-list">
+                  {shortCourses.map((c) => <CourseRow key={c.id} course={c} />)}
                 </div>
               </>
             )}
@@ -224,66 +214,77 @@ export default function Courses() {
         .clist-dot-long  { background: #1E8E3E; }
         .clist-dot-short { background: #d97706; }
 
-        .clist-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-          gap: 24px;
-        }
+        /* ── List layout ── */
+        .clist-list { display: flex; flex-direction: column; gap: 16px; }
 
-        .clist-card {
-          background: #fff;
-          border-radius: 16px;
-          overflow: hidden;
-          border: 1px solid #e8ede9;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-          transition: transform 0.2s, box-shadow 0.2s;
-          display: flex; flex-direction: column;
-          height: 100%;
+        .clist-row {
+          display: flex; align-items: stretch; gap: 0;
+          background: #fff; border-radius: 16px; overflow: hidden;
+          border: 1px solid #e8ede9; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+          transition: box-shadow 0.2s, transform 0.2s;
+          cursor: pointer;
         }
-        .clist-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(30,142,62,0.14); }
+        .clist-row:hover { box-shadow: 0 6px 24px rgba(30,142,62,0.12); transform: translateY(-2px); }
 
-        .clist-thumb { position: relative; }
-        .clist-thumb img { width: 100%; height: 180px; object-fit: cover; display: block; }
-        .clist-play-btn {
+        .clist-row-thumb {
+          position: relative; flex-shrink: 0;
+          width: 220px; min-height: 140px;
+          background: #f0fdf4;
+          display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .clist-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .clist-row-thumb--empty { color: #1E8E3E; }
+        .clist-row-play {
           position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-          width: 48px; height: 48px; border-radius: 50%;
-          background: rgba(30,142,62,0.9);
-          display: flex; align-items: center; justify-content: center;
-          color: #fff; font-size: 16px;
-          box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+          width: 44px; height: 44px; border-radius: 50%;
+          background: rgba(30,142,62,0.88); color: #fff;
+          display: flex; align-items: center; justify-content: center; font-size: 15px;
+          box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+          opacity: 0; transition: opacity .2s;
         }
+        .clist-row:hover .clist-row-play { opacity: 1; }
 
-        .clist-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
-        .clist-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .clist-row-body { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; }
+        .clist-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
         .clist-badge {
-          display: inline-block;
-          font-size: 11px; font-weight: 700;
-          border-radius: 20px; padding: 3px 10px;
-          border: 1px solid;
+          display: inline-block; font-size: 11px; font-weight: 700;
+          border-radius: 20px; padding: 3px 10px; border: 1px solid;
         }
         .clist-badge-long  { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
         .clist-badge-short { background: #fffbeb; color: #d97706; border-color: #fde68a; }
         .clist-badge-info  { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+        .clist-badge-lang  { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
 
-        .clist-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0 0 8px; line-height: 1.4; }
-        .clist-desc  { font-size: 13px; color: #6b7280; line-height: 1.6; margin: 0 0 12px; flex: 1;
+        .clist-title { font-size: 16px; font-weight: 800; color: #111827; margin: 0 0 6px; line-height: 1.4; }
+        .clist-desc  { font-size: 13px; color: #6b7280; line-height: 1.6; margin: 0 0 10px;
           display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-        .clist-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .clist-meta { display: flex; flex-wrap: wrap; gap: 10px; }
         .clist-meta span { font-size: 12px; color: #6b7280; display: flex; align-items: center; gap: 5px; }
         .clist-meta i { color: #1E8E3E; font-size: 11px; }
 
-        .clist-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; border-top: 1px solid #f0f0f0; }
-        .clist-price { display: flex; flex-direction: column; }
+        .clist-row-right {
+          flex-shrink: 0; padding: 18px 20px;
+          display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+          gap: 10px; border-left: 1px solid #f3f4f6;
+          min-width: 150px;
+        }
+        .clist-price { display: flex; flex-direction: column; align-items: flex-end; }
         .clist-price-original { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
-        .clist-price-current  { font-size: 20px; font-weight: 900; color: #1E8E3E; }
+        .clist-price-current  { font-size: 22px; font-weight: 900; color: #1E8E3E; }
         .clist-enroll-btn {
           font-size: 12px; font-weight: 700; color: #1E8E3E;
           display: flex; align-items: center; gap: 6px;
-          background: #f0fdf4; border-radius: 20px; padding: 6px 14px;
-          transition: background 0.15s;
+          background: #f0fdf4; border-radius: 20px; padding: 7px 16px;
+          white-space: nowrap; transition: background 0.15s;
         }
-        .clist-card:hover .clist-enroll-btn { background: #dcfce7; }
+        .clist-row:hover .clist-enroll-btn { background: #dcfce7; }
+
+        @media (max-width: 680px) {
+          .clist-row { flex-direction: column; }
+          .clist-row-thumb { width: 100%; min-height: 180px; }
+          .clist-row-right { flex-direction: row; border-left: none; border-top: 1px solid #f3f4f6; align-items: center; justify-content: space-between; min-width: unset; }
+        }
 
         .clist-state { text-align: center; padding: 80px 20px; }
         .clist-spinner {

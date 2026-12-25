@@ -85,14 +85,16 @@ const ENDPOINTS = {
     submit: '/contact',
   },
   course: {
-    list:           '/course',
-    detail:         '/course',           // used as /course/:slug
-    sendOtp:        '/course/send-otp',
-    enquiry:        '/course/enquiry',
-    enroll:         '/course/enroll',
-    createOrder:    '/course/payment/create-order',
-    verifyPayment:  '/course/payment/verify',
-    failedPayment:  '/course/payment/failed',
+    list:            '/course',
+    detail:          '/course',           // used as /course/:slug
+    sendOtp:         '/course/send-otp',
+    enquiry:         '/course/enquiry',
+    enroll:          '/course/enroll',
+    enrollAuth:      '/course/enroll-auth',
+    createOrder:     '/course/payment/create-order',
+    verifyPayment:   '/course/payment/verify',
+    failedPayment:   '/course/payment/failed',
+    myEnrollments:   '/course/my-enrollments',
   },
   accounts: {
     list: '/dietitian/accounts',

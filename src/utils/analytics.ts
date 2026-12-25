@@ -66,7 +66,7 @@ export function trackEvent(eventName: string, params?: Record<string, unknown>) 
   }
 }
 
-export type FunnelType = 'diet_plan' | 'consultation' | 'dietitian_onboarding' | 'certification_course'
+export type FunnelType = 'diet_plan' | 'consultation' | 'dietitian_onboarding' | 'certification_course' | 'short_course'
 
 export function trackInitiateCheckout(params: {
   value: number

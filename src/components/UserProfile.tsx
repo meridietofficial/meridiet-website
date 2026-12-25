@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { User, Mail, Phone, Lock, Eye, EyeOff, Camera, ChevronDown, Check, Calendar, ShieldCheck, FileText, Wallet, RefreshCw } from 'lucide-react'
+import { User, Mail, Phone, Lock, Eye, EyeOff, Camera, ChevronDown, Check, Calendar, ShieldCheck, FileText, Wallet, RefreshCw, BookOpen } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import userApi from '../api/user'
@@ -9,6 +9,7 @@ import dietFormApi, { type MyDietChart } from '../api/dietForm'
 import { mapApiToFormData } from '../api/dietFormMapper'
 import walletApi, { type WalletTransaction } from '../api/wallet'
 import dietPlanApi, { type SubscriptionStatus } from '../api/dietPlan'
+import courseApi, { type MyEnrollment } from '../api/course'
 import { ApiError } from '../api/client'
 import { useVideoCall } from '../context/VideoCallContext'
 import SEO from './SEO'
@@ -28,15 +29,16 @@ const PHONE_CODES = [
 
 const AVATAR_COLORS = ['#1E8E3E', '#166C31', '#f4842c', '#0077b6', '#7b2d8b', '#c0392b']
 
-type Tab = 'profile' | 'security' | 'appointments' | 'dietcharts' | 'wallet' | 'subscription'
+type Tab = 'profile' | 'security' | 'appointments' | 'dietcharts' | 'wallet' | 'subscription' | 'courses'
 
 const NAV_ITEMS: { id: Tab; label: string; sub: string; icon: React.ReactNode }[] = [
-  { id: 'appointments', label: 'My Appointments',  sub: 'Booking history',           icon: <Calendar size={18} /> },
-  { id: 'dietcharts',   label: 'My Diet Charts',   sub: 'Your submitted diet plans', icon: <FileText size={18} /> },
-  { id: 'subscription', label: 'My Subscription',  sub: '3-month plan progress',     icon: <RefreshCw size={18} /> },
-  { id: 'wallet',       label: 'My Wallet',        sub: 'Balance & transactions',    icon: <Wallet size={18} /> },
-  { id: 'profile',      label: 'Personal Details', sub: 'Name, email & phone',       icon: <User size={18} /> },
-  { id: 'security',     label: 'Security',         sub: 'Password & account safety', icon: <ShieldCheck size={18} /> },
+  { id: 'courses',      label: 'My Courses',       sub: 'Enrolled nutrition courses', icon: <BookOpen size={18} /> },
+  { id: 'appointments', label: 'My Appointments',  sub: 'Booking history',            icon: <Calendar size={18} /> },
+  { id: 'dietcharts',   label: 'My Diet Charts',   sub: 'Your submitted diet plans',  icon: <FileText size={18} /> },
+  { id: 'subscription', label: 'My Subscription',  sub: '3-month plan progress',      icon: <RefreshCw size={18} /> },
+  { id: 'wallet',       label: 'My Wallet',        sub: 'Balance & transactions',     icon: <Wallet size={18} /> },
+  { id: 'profile',      label: 'Personal Details', sub: 'Name, email & phone',        icon: <User size={18} /> },
+  { id: 'security',     label: 'Security',         sub: 'Password & account safety',  icon: <ShieldCheck size={18} /> },
 ]
 
 function fmtSlotTime(t: string) {
@@ -51,7 +53,7 @@ const UserProfile = () => {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const rawTab = searchParams.get('tab') as Tab | null
-  const activeTab: Tab = rawTab && ['profile', 'security', 'appointments', 'dietcharts', 'wallet', 'subscription'].includes(rawTab) ? rawTab : 'appointments'
+  const activeTab: Tab = rawTab && ['profile', 'security', 'appointments', 'dietcharts', 'wallet', 'subscription', 'courses'].includes(rawTab) ? rawTab : 'appointments'
 
   const setActiveTab = (tab: Tab) => setSearchParams({ tab }, { replace: true })
 
@@ -128,6 +130,11 @@ const UserProfile = () => {
   const [redeemLoading, setRedeemLoading] = useState(false)
   const [redeemSuccess, setRedeemSuccess] = useState(false)
   const [lastFormData, setLastFormData] = useState<Record<string, unknown> | null>(null)
+
+  // My Courses tab state
+  const [myEnrollments, setMyEnrollments] = useState<MyEnrollment[]>([])
+  const [enrollmentsLoading, setEnrollmentsLoading] = useState(false)
+  const [enrollmentsFetched, setEnrollmentsFetched] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -209,6 +216,18 @@ const UserProfile = () => {
       .finally(() => { if (active) setSubLoading(false) })
     return () => { active = false }
   }, [activeTab])
+
+  // Fetch my enrollments when courses tab opens (once per session)
+  useEffect(() => {
+    if (activeTab !== 'courses' || enrollmentsFetched) return
+    let active = true
+    setEnrollmentsLoading(true)
+    courseApi.getMyEnrollments()
+      .then(res => { if (active) setMyEnrollments(res.data ?? []) })
+      .catch(() => {})
+      .finally(() => { if (active) { setEnrollmentsLoading(false); setEnrollmentsFetched(true) } })
+    return () => { active = false }
+  }, [activeTab, enrollmentsFetched])
 
   const handleRedeemMonth = async () => {
     if (!lastFormData) return
@@ -1100,6 +1119,81 @@ const UserProfile = () => {
                       </div>
                     )}
                   </>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'courses' && (
+              <div className="up-panel">
+                <div className="up-panel-header">
+                  <div className="up-panel-icon" style={{ background: '#f0fdf4', color: '#16a34a' }}><BookOpen size={20} /></div>
+                  <div>
+                    <h2 className="up-panel-title">My Courses</h2>
+                    <p className="up-panel-sub">Nutrition courses you've enrolled in</p>
+                  </div>
+                </div>
+
+                {enrollmentsLoading ? (
+                  <div className="appt-skeleton-list">
+                    {[1, 2].map(n => (
+                      <div key={n} className="appt-skeleton-row">
+                        <div className="appt-sk appt-sk-avatar" />
+                        <div className="appt-sk-lines">
+                          <div className="appt-sk appt-sk-name" />
+                          <div className="appt-sk appt-sk-sub" />
+                        </div>
+                        <div className="appt-sk appt-sk-badge" />
+                      </div>
+                    ))}
+                  </div>
+                ) : myEnrollments.length === 0 ? (
+                  <div className="appt-empty">
+                    <span className="appt-empty-icon">🎓</span>
+                    <p className="appt-empty-text">
+                      No courses enrolled yet.{' '}
+                      <Link to="/nutritionist-course">Browse Courses →</Link>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="ucourse-list">
+                    {myEnrollments.map(enr => (
+                      <div key={enr.id} className="ucourse-card">
+                        <div className="ucourse-card-top">
+                          <div className="ucourse-title-row">
+                            <span className={`ucourse-type-badge ucourse-type-badge--${enr.course_type ?? 'short'}`}>
+                              {enr.course_type === 'long' ? 'Long Course' : 'Short Course'}
+                            </span>
+                            <span className={`ucourse-status-badge ${enr.payment_status === 'paid' ? 'ucourse-status-badge--paid' : 'ucourse-status-badge--emi'}`}>
+                              {enr.payment_status === 'paid' ? 'Paid' : 'EMI Active'}
+                            </span>
+                          </div>
+                          <h3 className="ucourse-name">{enr.course_title ?? 'Course'}</h3>
+                          {enr.course_duration && (
+                            <p className="ucourse-duration">{enr.course_duration}</p>
+                          )}
+                        </div>
+                        <div className="ucourse-card-footer">
+                          <div className="ucourse-fee-info">
+                            <span className="ucourse-fee-label">Amount Paid</span>
+                            <span className="ucourse-fee-val">
+                              ₹{(enr.amount_paid ?? 0).toLocaleString('en-IN')}
+                              {enr.payment_plan === 'emi' && (
+                                <span className="ucourse-emi-note"> · EMI {enr.emi_installments_paid} paid</span>
+                              )}
+                            </span>
+                          </div>
+                          <span className="ucourse-enroll-date">
+                            Enrolled {new Date(enr.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </span>
+                        </div>
+                        {enr.course_slug && (
+                          <Link to={`/nutritionist-course/${enr.course_slug}`} className="ucourse-view-btn">
+                            View Course →
+                          </Link>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}
