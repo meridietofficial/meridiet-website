@@ -7,7 +7,7 @@ import { youtubeThumbnail } from '../utils/youtube'
 const fmtRupees = (n: number) => '₹' + n.toLocaleString('en-IN')
 
 function CourseRow({ course }: { course: CourseItem }) {
-  const href  = course.slug === 'certified-nutritionist' ? '/nutritionist-course' : `/courses/${course.slug}`
+  const href  = `/courses/${course.slug}`
   const thumb = youtubeThumbnail(course.intro_video_id, 'mq')
 
   return (

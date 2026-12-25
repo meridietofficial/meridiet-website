@@ -498,7 +498,6 @@ export default function CourseDetail() {
 
   useEffect(() => {
     if (!slug) return
-    if (slug === 'certified-nutritionist') { navigate('/nutritionist-course', { replace: true }); return }
     courseApi.getCourse(slug)
       .then(res => {
         setCourse(res.data)
@@ -521,15 +520,39 @@ export default function CourseDetail() {
 
   const videoId = getYouTubeId(course.intro_video_id)
 
-  // Parse numbered modules (e.g. "1. Title\nDescription") separated by blank lines.
-  // Header-only lines (no number) before the first module are skipped.
+  // Parse syllabus — supports two formats:
+  // 1) "Module N: Title\n- bullet\n- bullet" (single-newline, Module keyword)
+  // 2) "SECTION N: TITLE\n1. item\n- bullet" (SECTION keyword, uppercase)
+  // 3) "1. Title\nDescription" (double-newline separated, numbered)
   const syllabusModules: { num: string; title: string; desc: string }[] = []
   if (course.syllabus) {
-    const paragraphs = course.syllabus.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
-    for (const para of paragraphs) {
-      const match = para.match(/^(\d+)\.\s+(.+?)(?:\n([\s\S]+))?$/)
-      if (match) {
-        syllabusModules.push({ num: match[1], title: match[2].trim(), desc: (match[3] ?? '').trim() })
+    // Format 1: Module N: Title
+    const modSections = course.syllabus.split(/\n(?=Module\s+\d+:)/i)
+    for (const section of modSections) {
+      const header = section.match(/^Module\s+(\d+):\s*([^\n]+)/i)
+      if (!header) continue
+      const bodyLines = section.slice(header[0].length).split('\n')
+        .map(l => l.replace(/^[-•]\s*/, '').trim()).filter(Boolean)
+      syllabusModules.push({ num: header[1], title: header[2].trim(), desc: bodyLines.join('\n') })
+    }
+    // Format 2: SECTION N: TITLE — extract top-level numbered items as desc
+    if (syllabusModules.length === 0) {
+      const secSections = course.syllabus.split(/\n(?=SECTION\s+\d+:)/i)
+      for (const sec of secSections) {
+        const hdr = sec.match(/^SECTION\s+(\d+):\s*([^\n]+)/i)
+        if (!hdr) continue
+        const items = sec.slice(hdr[0].length).split('\n')
+          .map(l => l.trim()).filter(l => /^\d+\./.test(l))
+          .map(l => l.replace(/^\d+\.\s*/, '').trim()).filter(Boolean)
+        syllabusModules.push({ num: hdr[1], title: hdr[2].trim(), desc: items.join('\n') })
+      }
+    }
+    // Format 3: "1. Title\nDescription" (double-newline blocks)
+    if (syllabusModules.length === 0) {
+      const paragraphs = course.syllabus.split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
+      for (const para of paragraphs) {
+        const match = para.match(/^(\d+)\.\s+(.+?)(?:\n([\s\S]+))?$/)
+        if (match) syllabusModules.push({ num: match[1], title: match[2].trim(), desc: (match[3] ?? '').trim() })
       }
     }
   }
@@ -710,7 +733,7 @@ export default function CourseDetail() {
         }
         .cdd-module-body { flex: 1; min-width: 0; }
         .cdd-module-title { font-size: 14.5px; font-weight: 700; color: #111827; margin: 0 0 5px; }
-        .cdd-module-desc  { font-size: 13.5px; color: #6b7280; margin: 0; line-height: 1.65; }
+        .cdd-module-desc  { font-size: 13.5px; color: #6b7280; margin: 0; line-height: 1.65; white-space: pre-line; }
 
         .cdd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .cdd-info-item { background: #f8faf8; border-radius: 10px; padding: 14px 16px; }

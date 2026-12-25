@@ -436,11 +436,9 @@ export default function NutritionistCourse() {
             <div className="cp-clist">
               {allCourses.map(course => {
                 const thumb  = youtubeThumbnail(course.intro_video_id, 'mq')
-                const isSelf = course.slug === 'certified-nutritionist'
                 return (
-                  <Link key={course.id} to={isSelf ? '/nutritionist-course' : `/courses/${course.slug}`}
-                    className="cp-clist-row" style={{ textDecoration: 'none' }}
-                    onClick={isSelf ? (e) => { e.preventDefault(); document.getElementById('enroll')?.scrollIntoView({ behavior: 'smooth' }) } : undefined}>
+                  <Link key={course.id} to={`/courses/${course.slug}`}
+                    className="cp-clist-row" style={{ textDecoration: 'none' }}>
                     {thumb ? (
                       <div className="cp-clist-thumb">
                         <img src={thumb} alt={course.title} loading="lazy" />
