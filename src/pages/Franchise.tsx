@@ -49,7 +49,7 @@ const FAQ_SCHEMA = {
       name: 'How does revenue sharing work in a MeriDiet franchise?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Your centre keeps 75% of hybrid fees, 80% of local paid workshops and 30% of online courses referred by your centre. Your share is 100% on walk-in consultations and 90% on MeriDiet consultation leads. There is no additional fixed monthly royalty.',
+        text: 'Your centre keeps 75% of hybrid fees, 80% of local paid workshops and 30% of online courses referred by your centre. Your share is 100% on walk-in consultations and 80% on MeriDiet app and website consultation leads. There is no additional fixed monthly royalty.',
       },
     },
     {
@@ -123,11 +123,11 @@ const STREAMS = [
     id: 'clinic',
     label: 'Clinic',
     title: 'Private diet consultations',
-    body: 'Between batches, a qualified dietitian can see clients in the same room. MeriDiet software helps with branded meal plans, progress tracking and follow-ups.',
+    body: 'A qualified dietitian can see clients in a private cabin between batches. MeriDiet software helps with branded meal plans, progress tracking and follow-ups.',
     rows: [
       ['Consultation source', 'Centre share'],
       ['Local walk-in clients', '100%'],
-      ['MeriDiet app and website leads', '90%'],
+      ['App or website consultation lead', '80%'],
     ],
     image: '/franchise/clinic.webp',
     imageAlt: 'A private diet consultation',
@@ -144,6 +144,54 @@ const STREAMS = [
       ['Gross profit before shipping and tax adjustments', '₹960'],
     ],
     image: null,
+  },
+]
+
+const COURSES = [
+  {
+    duration: '1 month · 30 hours',
+    title: 'Foundation in Nutrition',
+    body: 'Students compare food labels and build a family meal plan using familiar ingredients. A class might compare two breakfast cereals by serving size, sugar and fibre.',
+    price: 'Online ₹3,499 · Hybrid ₹4,999',
+  },
+  {
+    duration: '3 months · 90 hours',
+    title: 'Applied Nutrition & Diet Planning',
+    body: 'Students prepare 30 meal plans and study 10 clinical cases. For example, they might plan meals for a vegetarian night-shift worker and explain their choices to faculty.',
+    price: 'Online ₹14,999 · Hybrid ₹24,999',
+  },
+  {
+    duration: '2 days · 8 hours',
+    title: 'AI & Digital Practice for Dietitians',
+    body: 'Qualified dietitians and eligible nutrition students practise reviewing AI-assisted meal plans, adjusting portions to a client\'s routine and sharing a branded plan.',
+    price: 'Online ₹3,499 · Hybrid ₹4,999',
+  },
+]
+
+const SHARES = [
+  ['Hybrid course at your centre', '75%', '25%'],
+  ['Local paid workshop', '80%', '20%'],
+  ['Online course you refer', '30%', '70%'],
+  ['Direct MeriDiet online course sale', '0%', '100%'],
+  ['Walk-in consultation', '100%', '0%'],
+  ['App or website consultation lead', '80%', '20%'],
+]
+
+const STEPS = [
+  {
+    num: '01 / Location',
+    title: 'Check local demand',
+    body: 'Share your city, preferred locality, available area and opening timeline. Discuss territory availability with MeriDiet before committing to a lease.',
+  },
+  {
+    num: '02 / Team',
+    title: 'Build a timetable',
+    body: 'Confirm faculty availability, dietitian visiting hours and room capacity. A new three-month batch each month means three groups may need class time by month three.',
+  },
+  {
+    num: '03 / Admissions',
+    title: 'Invite local learners',
+    body: "Use MeriDiet's materials to share course dates with colleges and fitness centres. Track enquiries, confirm paid seats and arrange software access before the first practical session.",
   },
 ]
 
@@ -176,7 +224,7 @@ const FAQS = [
   },
   {
     q: 'How does revenue sharing work?',
-    a: 'Your centre keeps 75% of hybrid fees, 80% of local paid workshops and 30% of online courses referred by your centre. Direct online course sales go to MeriDiet. Your share is 100% on walk-in consultations and 90% on MeriDiet consultation leads. Shares apply after taxes and refunds. There is no additional fixed monthly royalty.',
+    a: 'Your centre keeps 75% of hybrid fees, 80% of local paid workshops and 30% of online courses referred by your centre. Direct online course sales go to MeriDiet. Your share is 100% on walk-in consultations and 80% on MeriDiet consultation leads. Shares apply after taxes and refunds. There is no additional fixed monthly royalty.',
   },
   {
     q: 'What certificate do students receive?',
@@ -185,6 +233,30 @@ const FAQS = [
   {
     q: 'Is my territory available?',
     a: 'Share your preferred location and available space in the franchise enquiry. MeriDiet will need to review local demand and territory availability before confirming a location.',
+  },
+  {
+    q: 'Does the ₹5 lakh estimate include the franchise fee?',
+    a: 'Yes. The ₹2.5 lakh fee is part of the estimated setup cost. The three priced items total ₹3.8 lakh, leaving less than ₹1.2 lakh for basic interiors and initial working capital if you want to stay below ₹5 lakh. Get local quotes and budget separately for deposits, major civil work and taxes.',
+  },
+  {
+    q: 'How can I enrol 18 students with only 12 seats?',
+    a: 'Capacity applies to each batch. For example, schedule 10 Applied Nutrition students on weekdays, four Foundation students in a separate time slot and four AI students over two days. Allow for ongoing batches when planning future months.',
+  },
+  {
+    q: 'How are online course payments tracked?',
+    a: 'MeriDiet tracks enquiries, collects online course payments and provides monthly settlement reports. Your centre earns a referral share when an online enrolment is attributed to you.',
+  },
+  {
+    q: 'What if a client buys supplements at a discount?',
+    a: 'For a basket with an MRP of ₹1,800, your purchase cost is ₹720. Selling at ₹1,620 leaves ₹900 before shipping, tax adjustments and other expenses. The calculator assumes full MRP. Clients decide whether to buy.',
+  },
+  {
+    q: 'Can I estimate earnings without retail sales?',
+    a: 'Yes. Set supplement clients to zero. To model courses alone, also set walk-in consultations to zero. Keep rent, salaries, marketing and utilities in operating costs.',
+  },
+  {
+    q: 'What should I bring to the first discussion?',
+    a: 'Share your locality, approximate floor area, expected rent, budget and preferred launch month. If you already run a clinic or gym, include the hours when the space is free for classes.',
   },
 ]
 
@@ -251,7 +323,7 @@ export default function Franchise() {
                 in your city
               </h1>
               <p className="fr-lead">
-                Teach nutrition courses, offer dietitian consultations and sell health supplements from one centre.
+                Run small nutrition classes and offer private dietitian consultations in 200–350 sq. ft. You can also sell supplements to clients who choose them.
               </p>
               <div className="fr-actions">
                 <Link to="/franchise/apply" className="fr-btn">
@@ -322,7 +394,7 @@ export default function Franchise() {
           <div className="container">
             <div className="fr-centre">
               <h2>One centre, <em>three revenue streams</em></h2>
-              <p>Explore what you can offer at your MeriDiet centre.</p>
+              <p>Select a service to see its fees, costs and your share.</p>
               <div className="fr-tabs" role="group" aria-label="Revenue streams">
                 {STREAMS.map((s, i) => (
                   <button
@@ -358,6 +430,44 @@ export default function Franchise() {
           </div>
         </section>
 
+        {/* ── Courses ── */}
+        <section className="fr-white">
+          <div className="container fr-section">
+            <h2>What students <em>learn at your centre</em></h2>
+            <p className="fr-courses-lead">Choose from 12+ courses. Both online and hybrid students get recorded lessons, digital materials, software practice and central assessments. Here are three courses you can discuss with prospective students.</p>
+            <div className="fr-three">
+              {COURSES.map((c, i) => (
+                <article key={i} className="fr-course-card">
+                  <strong>{c.duration}</strong>
+                  <h3>{c.title}</h3>
+                  <p>{c.body}</p>
+                  <b>{c.price}</b>
+                </article>
+              ))}
+            </div>
+            <p className="fr-courses-note">Online learners receive one month of follow-up support. Hybrid learners join live demonstrations at your centre, use printed workbooks, receive faculty feedback and take part in three months of group mentorship.</p>
+          </div>
+        </section>
+
+        {/* ── Space / Floor plan ── */}
+        <section className="fr-section container fr-duo">
+          <div>
+            <h2>Could your space fit <em>an academy and a clinic?</em></h2>
+            <p>In a 336 sq. ft. example, visitors enter beside a reception desk and waiting area. A side passage leads students to the classroom without taking them through the dietitian's cabin.</p>
+            <p>Allow room for a private desk, two visitor chairs and a scale. A classroom with three rows of four chairs seats 12. Removing one row leaves eight seats and more space for demonstrations.</p>
+            <a className="fr-text-link" href="/franchise/MeriDiet-Franchise-Brochure.pdf#page=3">See the sample floor plan on page 3 →</a>
+          </div>
+          <div className="fr-panel fr-day-panel">
+            <h3>A sample day at the centre</h3>
+            <strong>9 am · Clinic appointments</strong>
+            <p>A dietitian reviews a client's food preferences and work hours, adjusts the meal plan and schedules a follow-up.</p>
+            <strong>2 pm · Practical class</strong>
+            <p>Students compare sample menus and work through a case with their instructor. They use practice accounts to keep client records private.</p>
+            <strong>6 pm · Local workshop</strong>
+            <p>Invite nearby gym members to a food-label workshop. Share the next course dates with interested attendees and take private appointment requests separately.</p>
+          </div>
+        </section>
+
         {/* ── Investment ── */}
         <section className="fr-white">
           <div className="container fr-duo fr-section">
@@ -386,12 +496,41 @@ export default function Franchise() {
           </div>
         </section>
 
+        {/* ── Revenue sharing table ── */}
+        <section className="fr-section container fr-duo" id="shares">
+          <div>
+            <h2>How much does <em>your centre keep?</em></h2>
+            <p>The booking source determines your share. For a ₹1,500 consultation, your centre keeps ₹1,500 for a local walk-in or ₹1,200 for a MeriDiet app or website lead, assuming no tax or refund adjustments.</p>
+            <p>Shares apply after applicable taxes and refunds. There is no additional fixed monthly royalty. Budget separately for the dietitian's fees and other running costs.</p>
+          </div>
+          <div className="fr-shares-table-wrap">
+            <table className="fr-shares-table">
+              <thead>
+                <tr>
+                  <th>Booking source</th>
+                  <th>Centre</th>
+                  <th>MeriDiet</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SHARES.map(([source, centre, meri], i) => (
+                  <tr key={i}>
+                    <td>{source}</td>
+                    <td>{centre}</td>
+                    <td>{meri}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         {/* ── Earnings Calculator ── */}
-        <section className="fr-section fr-calc-section" id="calculator">
+        <section className="fr-section fr-calc-section fr-white" id="calculator">
           <div className="container">
             <div className="fr-centre">
               <h2>Franchise <em>earnings calculator</em></h2>
-              <p>Adjust the figures below to estimate your centre's monthly surplus.</p>
+              <p>The example starts with 18 new hybrid enrolments across batches from month two onwards. Enter your own figures to see how a quieter month changes the result.</p>
             </div>
             <div className="fr-calc-grid">
               <div className="fr-panel">
@@ -440,7 +579,7 @@ export default function Franchise() {
               </aside>
             </div>
             <p className="fr-calc-note">
-              Illustrative estimates only. Actual enrolments, prices and expenses vary. These figures exclude initial setup, deposits, refunds, financing, depreciation and taxes. Results are rounded to the nearest rupee.
+              This is an illustration, not a guaranteed income. Count new enrolments only once, even when a course runs for three months. The calculator excludes workshops, online referrals and app or website consultations. Actual enrolments, prices and expenses vary. These figures exclude initial setup, deposits, refunds, financing, depreciation and taxes. Results are rounded to the nearest rupee.
             </p>
           </div>
         </section>
@@ -472,6 +611,20 @@ export default function Franchise() {
             <div><b>200+</b>Registered dietitians</div>
           </div>
           <small className="fr-band-note">MeriDiet portal activity across India</small>
+        </section>
+
+        {/* ── Planning your first batch ── */}
+        <section className="fr-section container">
+          <h2>Planning your <em>first batch</em></h2>
+          <div className="fr-three fr-three--steps">
+            {STEPS.map((s, i) => (
+              <article key={i} className="fr-step-card">
+                <strong>{s.num}</strong>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </article>
+            ))}
+          </div>
         </section>
 
         {/* ── FAQ ── */}
